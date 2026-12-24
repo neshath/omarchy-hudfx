@@ -64,6 +64,7 @@ Item {
 
   HudControl {
     id: track
+    objectName: "showcase"
     anchors { left: art.right; leftMargin: Style.space(12); right: parent.right; top: parent.top }
     height: Style.space(44)
     hud: np.hud; live: np.live
@@ -139,6 +140,7 @@ Item {
     }
     HudButton {
       hud: np.hud; live: np.live; effect: np.buttonEffect
+      objectName: "showcase"
       text: np.has && np.player.isPlaying ? "⏸  PAUSE" : "▶  PLAY"
       enabled: np.has && np.player.canTogglePlaying
       onActivated: np.player.togglePlaying()

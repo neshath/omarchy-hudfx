@@ -1,0 +1,24 @@
+# Changelog
+
+## 1.0.0 · 2026-12-24
+
+First release.
+
+- **28 interaction effects** in two packs, all on the GPU (Qt 6 RHI shaders, shipped precompiled):
+  - Christmas: Snowfall, String Lights, Holly, Candy Cane, Santa Sleigh, Frost, Ornaments, Gift Wrap,
+    Aurora, Stardust.
+  - Classic: Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor,
+    LED Matrix, Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric,
+    Arcade, Crystal Jade.
+- **Panel:**
+  - HUD page with Now Playing (any MPRIS player; the art is an ambient Santa Sleigh sky) and a Calendar
+    with ISO week numbers.
+  - Studio page with a gallery of every effect, plus pack, mix or single mode, the effect per control
+    kind, intensity, 30/60 fps and reduce motion.
+- **Theme-aware:** colours come from the active Omarchy theme and re-tint live when it changes.
+- **Keyboard:** Tab reaches every control, focus reveals the effect, Return / Space press, and holding
+  Space holds.
+- **Commands:** `omarchy-shell hudfx …` (toggle, open, close, setPack, setMode, setEffect, setMix, next,
+  prev, setIntensity, setFps, setReduceMotion, toggleFavourite, setDebugHud, status).
+- **Idle costs nothing:** 0 fps when nothing moves, and effects unload while the panel is hidden.
+- `fx/` can be embedded in other plugins (`docs/EMBEDDING.md`).

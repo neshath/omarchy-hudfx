@@ -21,23 +21,60 @@ Then add the HUD FX widget to your bar from the shell's widget settings.
 
 ## Use
 
-Click the HUD FX icon in the bar to open the panel: a Now Playing card (any MPRIS player), a calendar, and the
-Effect Studio, where you pick the pack, the effect per control type, intensity, frame rate and reduce motion.
+Click the HUD FX icon in the bar to open the panel. It has two pages:
+
+- **HUD:** a Now Playing card (works with any MPRIS player: Spotify, mpv, browsers…) with seek, previous,
+  play / pause and next, and a calendar with ISO week numbers and ‹ › month navigation. Every part is
+  an effect surface: hover it, click it, or hold the hold-to-act ones.
+- **Studio:** a gallery of all 28 effects on a sample button, row and tile (← → to browse, D for a short
+  demo, **Use everywhere** to apply one), and the settings: pack, mode (a different effect per control
+  kind, or one everywhere), the effect for buttons / rows / tiles / art, intensity, frame rate and
+  reduce motion.
+
+**Keyboard:** Tab / Shift+Tab reach every control (focus shows the effect), Return or Space activates,
+holding Space holds. `1` / `2` switch page, `T` turns effects on or off, Esc closes.
 
 ## Settings
 
-Stored in `~/.config/omarchy/hudfx.json` (safe to delete; defaults are restored): `enabled`, `pack`
-(`christmas` | `classic` | `seasonal`), `mode` (`mix` | `single`), `effect`, `mix`, `intensity` (0.3–1.5),
-`fps` (30 | 60), `reduceMotion`, `favourites`, `debugHud`.
+Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults come back. Keys:
+- `enabled`
+- `pack`: `christmas` | `classic` | `seasonal` (seasonal is Christmas in December, Classic otherwise)
+- `mode`: `mix` | `single`
+- `effect`, `mix`
+- `intensity`: 0.3–1.5
+- `fps`: 30 | 60
+- `reduceMotion`, `favourites`, `debugHud`
 
-## Commands / keybinds
+HUD FX never edits any other file.
 
-    omarchy-shell hudfx toggle
-    omarchy-shell hudfx open | close
+## Commands
+
+    omarchy-shell hudfx toggle                     # effects on / off
+    omarchy-shell hudfx open | close               # the panel
     omarchy-shell hudfx setPack <christmas|classic|seasonal>
-    omarchy-shell hudfx setEffect <id>        # e.g. snow, lights, sleigh
-    omarchy-shell hudfx next | prev
-    omarchy-shell hudfx status
+    omarchy-shell hudfx setMode <mix|single>
+    omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, matrix
+    omarchy-shell hudfx setMix <button|row|tile|art> <id>
+    omarchy-shell hudfx next | prev                # cycle the single effect within the pack
+    omarchy-shell hudfx setIntensity <0.3-1.5>
+    omarchy-shell hudfx setFps <30|60>
+    omarchy-shell hudfx setReduceMotion <true|false>
+    omarchy-shell hudfx status                     # JSON snapshot
+
+Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust dither ink rd wave thermal
+melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade`.
+
+### Optional keybinds (`~/.config/hypr/bindings.lua`)
+
+```lua
+o.bind("SUPER + ALT + H", "HUD FX panel", hl.dsp.exec_cmd("omarchy-shell hudfx open"))
+o.bind("SUPER + ALT + SHIFT + H", "HUD FX on/off", hl.dsp.exec_cmd("omarchy-shell hudfx toggle"))
+```
+
+## Performance
+
+Idle surfaces run at 0 fps, and effects are unloaded while the panel is hidden. Three effects revealed
+plus a hold hold 60 fps in a VirGL VM. Set 30 fps or reduce motion for older GPUs.
 
 ## Requirements
 

@@ -90,8 +90,22 @@ Panel {
         ])
       }
       // debugHud only: three effects revealed at once plus a hold, for the frame-budget check.
+      // Every control under `item` whose objectName is "showcase" (HUD page stress / preview shots).
+      function showcase(item, out) {
+        if (!item) return out
+        if (item.objectName === "showcase" && item.surface) out.push(item.surface)
+        var k = item.children
+        for (var i = 0; k && i < k.length; i++) showcase(k[i], out)
+        return out
+      }
       function stress() {
-        if (!store.debugHud || root.page !== "studio") return
+        if (!store.debugHud) return
+        if (root.page === "hud") {
+          var sc = body.showcase(hudPage, [])
+          for (var j = 0; j < sc.length; j++) sc[j].pointerMove(sc[j].width * 0.45, sc[j].height * 0.5)
+          stressEnd.restart()
+          return
+        }
         autoplay.stop()
         var list = [row.surface, tile.surface, tile2.surface]
         for (var i = 0; i < list.length; i++) { list[i].pointerMove(list[i].width * 0.4, list[i].height * 0.5) }
@@ -101,9 +115,9 @@ Panel {
       }
       Timer {
         id: stressEnd
-        interval: 4000
+        interval: 6000
         onTriggered: {
-          var list = [holdBtn.surface, row.surface, tile.surface, tile2.surface]
+          var list = [holdBtn.surface, row.surface, tile.surface, tile2.surface].concat(body.showcase(hudPage, []))
           holdBtn.surface.pointerRelease()
           for (var i = 0; i < list.length; i++) list[i].pointerMove(-1e4, -1e4)
         }
@@ -122,7 +136,7 @@ Panel {
         case Qt.Key_Right: if (!studio) return; autoplay.stop(); root.stepStudio(1); break
         case Qt.Key_Home: if (!studio) return; autoplay.stop(); root.studioEffect = root.allIds[0]; break
         case Qt.Key_D: if (!studio) return; autoplay.playing ? autoplay.stop() : body.demo(); break
-        case Qt.Key_S: if (!studio || !store.debugHud) return; body.stress(); break
+        case Qt.Key_S: if (!store.debugHud) return; body.stress(); break
         default: return
         }
         event.accepted = true

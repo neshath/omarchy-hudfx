@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.neshath.hudfx",
   "name": "HUD FX",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "neshath",
   "license": "MIT",
-  "description": "Interaction effects that live inside your buttons: snowfall, string lights, holly, candy cane, a Santa sleigh and 22 more, tinted by your Omarchy theme.",
+  "description": "Interaction effects that live inside your buttons: snowfall, string lights, holly, candy cane, a Santa sleigh and 23 more, tinted by your Omarchy theme.",
   "keepLoaded": true,
   "kinds": [
     "service",
