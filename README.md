@@ -8,9 +8,14 @@ control. Tinted from your Omarchy theme.
 
 ## Effects
 
-- **Christmas:** Snowfall, String Lights, Holly, Candy Cane, Santa Sleigh, Frost, Ornaments, Gift Wrap, Aurora, Stardust
-- **Classic:** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
-  Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade
+50 effects in two packs:
+
+- **Christmas (18):** Snowfall, String Lights, Holly, Candy Cane, Santa Sleigh, Frost, Ornaments, Gift Wrap, Aurora,
+  Stardust, Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel, North Star, Winter Knit
+- **Classic (32):** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
+  Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade, Grid Warp,
+  Halftone, Laser Scan, Glitch, Topographic, Cells, Plasma, Radar, Bokeh, Circuit, Oscilloscope, Hex Grid, Warp Speed,
+  Rain Glass
 
 ## Install / remove
 
@@ -26,7 +31,7 @@ Click the HUD FX icon in the bar to open the panel. It has two pages:
 - **HUD:** a Now Playing card (works with any MPRIS player: Spotify, mpv, browsers…) with seek, previous,
   play / pause and next, and a calendar with ISO week numbers and ‹ › month navigation. Every part is
   an effect surface: hover it, click it, or hold the hold-to-act ones.
-- **Studio:** a gallery of all 28 effects on a sample button, row and tile (← → to browse, D for a short
+- **Studio:** a gallery of all 50 effects on a sample button, row and tile (← → to browse, D for a short
   demo, **Use everywhere** to apply one), and the settings: pack, mode (a different effect per control
   kind, or one everywhere), the effect for buttons / rows / tiles / art, intensity, frame rate and
   reduce motion.
@@ -61,8 +66,9 @@ HUD FX never edits any other file.
     omarchy-shell hudfx setReduceMotion <true|false>
     omarchy-shell hudfx status                     # JSON snapshot
 
-Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust dither ink rd wave thermal
-melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade`.
+Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe
+cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost
+electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain`.
 
 ### Optional keybinds (`~/.config/hypr/bindings.lua`)
 

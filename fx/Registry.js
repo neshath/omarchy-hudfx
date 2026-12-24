@@ -13,6 +13,14 @@ var effects = [
   { id: "gift",       name: "Gift Wrap",          pack: "christmas", family: "vector",      hold: 1.3, glyphs: "✦+·*", file: "GiftEffect.qml" },
   { id: "aurora",     name: "Aurora",             pack: "christmas", family: "field",       hold: 1.0, glyphs: "~≈·*", file: "AuroraEffect.qml" },
   { id: "stardust",   name: "Stardust",           pack: "christmas", family: "field",       hold: 1.0, glyphs: "✦✧·+", file: "StardustEffect.qml" },
+  { id: "hearth",     name: "Hearth Glow",        pack: "christmas", family: "shader", hold: 1.1, glyphs: "✦·*^", file: "ShaderFx.qml", label: "light", bracket: "ora" },
+  { id: "icicles",    name: "Icicles",            pack: "christmas", family: "shader", hold: 1.2, glyphs: "❄|·*", file: "ShaderFx.qml", label: "light", lm: 0.4, halo: 0.8, bracket: "cyn" },
+  { id: "gingerbread",name: "Gingerbread",        pack: "christmas", family: "shader", hold: 1.2, glyphs: "✦*·+", file: "ShaderFx.qml", label: "light", lm: 0.8, halo: 0.8, bracket: "yel", holdInk: "dark" },
+  { id: "snowglobe",  name: "Snow Globe",         pack: "christmas", family: "shader", hold: 1.1, glyphs: "❄*·○", file: "ShaderFx.qml", label: "light", lm: 0.5, bracket: "blu" },
+  { id: "cocoa",      name: "Cocoa Steam",        pack: "christmas", family: "shader", hold: 1.2, glyphs: "~°·*", file: "ShaderFx.qml", label: "light", lm: 0.8, bracket: "ora" },
+  { id: "tinsel",     name: "Tinsel",             pack: "christmas", family: "shader", hold: 1.1, glyphs: "✦✧~·", file: "ShaderFx.qml", label: "darkhold", halo: 0.6, bracket: "yel" },
+  { id: "northstar",  name: "North Star",         pack: "christmas", family: "shader", hold: 1.2, glyphs: "✦✧·+", file: "ShaderFx.qml", label: "light", lm: 0.5, bracket: "yel" },
+  { id: "knit",       name: "Winter Knit",        pack: "christmas", family: "shader", hold: 1.3, glyphs: "×v·+", file: "ShaderFx.qml", label: "light", lm: 0.8, halo: 0.95, bracket: "red" },
 
   { id: "dither",     name: "Flow Dither",        pack: "classic",   family: "field",       hold: 1.0, glyphs: "░▒▓█▚▞", file: "DitherEffect.qml" },
   { id: "ink",        name: "Ink Bleed",          pack: "classic",   family: "simulation",  hold: 1.0, glyphs: "·∴∵:", file: "InkEffect.qml" },
@@ -31,7 +39,21 @@ var effects = [
   { id: "frost",      name: "Frost",              pack: "classic",   family: "vector",      hold: 1.3, glyphs: "✳✴❄·*", file: "FrostEffect.qml" },
   { id: "electric",   name: "Electric",           pack: "classic",   family: "vector",      hold: 1.2, glyphs: "ϟ⌁≈~/\\", file: "ElectricEffect.qml" },
   { id: "arcade",     name: "Arcade",             pack: "classic",   family: "vector",      hold: 1.3, glyphs: "▀▄█▌▐", file: "ArcadeEffect.qml" },
-  { id: "jade",       name: "Crystal Jade",       pack: "classic",   family: "field",       hold: 1.25, glyphs: "◆◇◈⬖⬗", file: "JadeEffect.qml" }
+  { id: "jade",       name: "Crystal Jade",       pack: "classic",   family: "field",       hold: 1.25, glyphs: "◆◇◈⬖⬗", file: "JadeEffect.qml" },
+  { id: "gridwarp",   name: "Grid Warp",          pack: "classic",   family: "shader", hold: 1.0, glyphs: "+#|-", file: "ShaderFx.qml", label: "darkhold", halo: 0.5 },
+  { id: "halftone",   name: "Halftone",           pack: "classic",   family: "shader", hold: 1.0, glyphs: "·•●○", file: "ShaderFx.qml", label: "darkhold", halo: 0.7, bracket: "mag" },
+  { id: "scanner",    name: "Laser Scan",         pack: "classic",   family: "shader", hold: 1.0, glyphs: "-=_|", file: "ShaderFx.qml", label: "darkhold", halo: 0.6, bracket: "red" },
+  { id: "glitch",     name: "Glitch",             pack: "classic",   family: "shader", hold: 1.0, glyphs: "▚▞█░#", file: "ShaderFx.qml", label: "light", lm: 0.5, halo: 0.8, bracket: "mag" },
+  { id: "topo",       name: "Topographic",        pack: "classic",   family: "shader", hold: 1.1, glyphs: "~≈^·", file: "ShaderFx.qml", label: "darkhold", halo: 0.7, bracket: "grn" },
+  { id: "cells",      name: "Cells",              pack: "classic",   family: "shader", hold: 1.1, glyphs: "◌○·●", file: "ShaderFx.qml", label: "darkhold", halo: 0.7 },
+  { id: "plasma",     name: "Plasma",             pack: "classic",   family: "shader", hold: 1.0, glyphs: "~≈∿·", file: "ShaderFx.qml", label: "light", lm: 0.7, halo: 0.9, bracket: "mag" },
+  { id: "radar",      name: "Radar",              pack: "classic",   family: "shader", hold: 1.1, glyphs: "·∘○+", file: "ShaderFx.qml", label: "darkhold", halo: 0.6, bracket: "grn" },
+  { id: "bokeh",      name: "Bokeh",              pack: "classic",   family: "shader", hold: 1.0, glyphs: "○◌·•", file: "ShaderFx.qml", label: "light", lm: 0.4, halo: 0.6, bracket: "yel" },
+  { id: "circuit",    name: "Circuit",            pack: "classic",   family: "shader", hold: 1.2, glyphs: "┼─│·", file: "ShaderFx.qml", label: "darkhold", halo: 0.6, bracket: "grn" },
+  { id: "scope",      name: "Oscilloscope",       pack: "classic",   family: "shader", hold: 1.0, glyphs: "~∿^_", file: "ShaderFx.qml", label: "darkhold", halo: 0.5, bracket: "grn" },
+  { id: "hexgrid",    name: "Hex Grid",           pack: "classic",   family: "shader", hold: 1.1, glyphs: "◇◆·+", file: "ShaderFx.qml", label: "darkhold", halo: 0.6, bracket: "cyn" },
+  { id: "warp",       name: "Warp Speed",         pack: "classic",   family: "shader", hold: 1.2, glyphs: "·-—*", file: "ShaderFx.qml", label: "light", lm: 0.5, halo: 0.7, bracket: "cyn" },
+  { id: "rain",       name: "Rain Glass",         pack: "classic",   family: "shader", hold: 1.1, glyphs: "·:'|", file: "ShaderFx.qml", label: "light", lm: 0.5, halo: 0.7, bracket: "blu" }
 ]
 
 var packs = ["christmas", "classic", "seasonal"]

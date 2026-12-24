@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **22 new effects (50 in all).** Christmas: Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel,
+  North Star, Winter Knit. Classic: Grid Warp, Halftone, Laser Scan, Glitch, Topographic, Cells, Plasma, Radar,
+  Bokeh, Circuit, Oscilloscope, Hex Grid, Warp Speed, Rain Glass. Each reacts to hover, cursor, click and hold.
+
 - Candy Cane rolls a single peppermint across the control on hold.
 - Bracket's inverted label shows again after the panel is reopened.
 - Phosphor, Ink and Reaction-diffusion keep labels readable over their fills; Ink is marbled.
