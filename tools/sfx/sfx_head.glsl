@@ -131,3 +131,12 @@ float kick(vec2 q, float rad, float life) {   // how hard recent clicks near q s
     }
     return s;
 }
+// a twinkling star field (cell size cs) sampled at p
+float starsAt(vec2 p, float cs, float dens) {
+    vec2 ci = floor(p / cs);
+    float h = hash2(ci + uSeed * 0.37);
+    if (h < 1.0 - dens) return 0.0;
+    vec2 sp = (ci + 0.2 + 0.6 * vec2(hash2(ci + 3.1), hash2(ci + 7.7))) * cs;
+    float tw = 0.55 + 0.45 * sin(uClock * (1.5 + 3.0 * h) + h * 40.0);
+    return dotR(length(p - sp), 0.5 + 0.6 * hash2(ci + 9.9)) * tw;
+}

@@ -15,9 +15,9 @@ control. Tinted from your Omarchy theme.
 - **Classic (32):** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
   Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade, Grid Warp,
   Halftone, Laser Scan, Glitch, Topographic, Cells, Plasma, Radar, Bokeh, Circuit, Oscilloscope, Hex Grid, Warp Speed,
-  Rain Glass
-- **Racing (10):** Start Lights, Kerb, Carbon Fibre, Night Race, Shift Lights, Chequered Flag, Livery, Telemetry, Apex, Burnout
-- **Terminal (10):** Caret, Tiling, Git Graph, Contributions, btop, Keycaps, Statusline, Boot Log, Diff, Pipes
+  Julia Set
+- **Cosmos (10):** Black Hole, Nebula, Comets, Constellation, Quasar, Ringed Planet, Supernova, Eclipse, Solar Flare, Asteroid Belt
+- **Neon (10):** Laser Show, Mirror Ball, Dance Floor, Plasma Globe, Hologram, Radial Visualizer, Neon Tube, Neon Snake, Glowsticks, Neon Rain
 - **Kinetic (10):** Pendulum Wave, Bounce, Fountain, Strings, Equalizer, Vortex, Swarm, Orbits, Helix, Spirograph
 - **Flux (10):** Synthwave, Pulsar, Field Lines, Kaleidoscope, Moiré, Truchet, Fireflies, Lissajous, Prism, Ink Swirl
 - **Motion (10):** Shockwave, Ribbons, Ferrofluid, Lava Lamp, Dot Field, Murmuration, Tunnel, Liquid, Split-Flap, Shatter
@@ -48,7 +48,7 @@ holding Space holds. `1` / `2` switch page, `T` turns effects on or off, Esc clo
 
 Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults come back. Keys:
 - `enabled`
-- `pack`: `christmas` | `classic` | `racing` | `terminal` | `kinetic` | `flux` | `motion` | `seasonal`
+- `pack`: `christmas` | `classic` | `cosmos` | `neon` | `kinetic` | `flux` | `motion` | `seasonal`
   (seasonal is Christmas in December, Classic otherwise)
 - `mode`: `mix` | `single`
 - `effect`, `mix`
@@ -62,7 +62,7 @@ HUD FX never edits any other file.
 
     omarchy-shell hudfx toggle                     # effects on / off
     omarchy-shell hudfx open | close               # the panel
-    omarchy-shell hudfx setPack <christmas|classic|racing|terminal|kinetic|flux|motion|seasonal>
+    omarchy-shell hudfx setPack <christmas|classic|cosmos|neon|kinetic|flux|motion|seasonal>
     omarchy-shell hudfx setMode <mix|single>
     omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, matrix
     omarchy-shell hudfx setMix <button|row|tile|art> <id>
@@ -74,9 +74,9 @@ HUD FX never edits any other file.
 
 Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe
 cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost
-electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain
-startlights kerb carbon nightrace shiftlights checkered livery telemetry apex burnout
-caret tiling gitgraph contrib btop keycaps statusline bootlog diff pipes
+electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp julia
+blackhole nebula comets constellation quasar ringworld supernova eclipse solarflare asteroids
+laser disco dancefloor plasmaball hologram visualizer neonsign snake glowsticks neonrain
 pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro
 synthwave pulsar magnet kaleido moire truchet fireflies lissajous prism inkswirl
 shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`.

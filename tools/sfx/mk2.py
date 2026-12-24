@@ -14,14 +14,9 @@ MOTION = {
     'mercury': 0.8, 'silk': 1.2, 'leather': 0.9,
     # kinetic / flux (own motion; the membrane only where it suits)
     'kaleido': 0.6, 'inkswirl': 0.8, 'moire': 0.4, 'truchet': 0.5, 'synthwave': 0.35, 'magnet': 0.5, 'vortex': 0.5,
-    # racing
-    'carbon': 1.0, 'kerb': 0.6, 'livery': 0.9, 'checkered': 1.0, 'apex': 0.6, 'nightrace': 0.6, 'telemetry': 0.5,
-    # terminal
-    'caret': 0.4, 'tiling': 0.5, 'gitgraph': 0.5, 'contrib': 0.7, 'btop': 0.5, 'keycaps': 0.6, 'statusline': 0.35,
-    'bootlog': 0.4, 'diff': 0.4, 'pipes': 0.5,
     # classic
     'halftone': 1.0, 'topo': 1.0, 'cells': 1.0, 'plasma': 1.0, 'hexgrid': 1.0, 'circuit': 0.8, 'bokeh': 0.8,
-    'scope': 0.6, 'rain': 0.8,
+    'scope': 0.6,
 }
 for i in sys.argv[1:]:
     body = open(os.path.join(G, 'src', i + '.glsl')).read()

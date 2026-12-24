@@ -53,27 +53,27 @@ var effects = [
   { id: "scope",      name: "Oscilloscope",       pack: "classic",   family: "shader", hold: 1.0, glyphs: "~∿^_", file: "ShaderFx.qml", label: "darkhold", halo: 0.5, bracket: "grn" },
   { id: "hexgrid",    name: "Hex Grid",           pack: "classic",   family: "shader", hold: 1.1, glyphs: "◇◆·+", file: "ShaderFx.qml", label: "darkhold", halo: 0.6, bracket: "cyn" },
   { id: "warp",       name: "Warp Speed",         pack: "classic",   family: "shader", hold: 1.2, glyphs: "·-—*", file: "ShaderFx.qml", label: "light", lm: 0.5, halo: 0.7, bracket: "cyn" },
-  { id: "rain",       name: "Rain Glass",         pack: "classic",   family: "shader", hold: 1.1, glyphs: "·:'|", file: "ShaderFx.qml", label: "light", lm: 0.5, halo: 0.7, bracket: "blu" },
-  { id: "startlights", name: "Start Lights", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "red" },
-  { id: "kerb", name: "Kerb", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "red" },
-  { id: "carbon", name: "Carbon Fibre", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.6 },
-  { id: "nightrace", name: "Night Race", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.7, bracket: "ora" },
-  { id: "shiftlights", name: "Shift Lights", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.6, bracket: "grn" },
-  { id: "checkered", name: "Chequered Flag", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 1.0 },
-  { id: "livery", name: "Livery", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "red" },
-  { id: "telemetry", name: "Telemetry", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", lm: 0.5, halo: 0.8, bracket: "mag" },
-  { id: "apex", name: "Apex", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "grn" },
-  { id: "burnout", name: "Burnout", pack: "racing", family: "shader", hold: 1.1, glyphs: "=-:.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "ora" },
-  { id: "caret", name: "Caret", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8 },
-  { id: "tiling", name: "Tiling", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "cyn" },
-  { id: "gitgraph", name: "Git Graph", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "mag" },
-  { id: "contrib", name: "Contributions", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "grn" },
-  { id: "btop", name: "btop", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "grn" },
-  { id: "keycaps", name: "Keycaps", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.9 },
-  { id: "statusline", name: "Statusline", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.6, bracket: "grn" },
-  { id: "bootlog", name: "Boot Log", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "grn" },
-  { id: "diff", name: "Diff", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "grn" },
-  { id: "pipes", name: "Pipes", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "cyn" },
+  { id: "julia", name: "Julia Set", pack: "classic", family: "shader", hold: 1.1, glyphs: "*+o.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "blackhole", name: "Black Hole", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "nebula", name: "Nebula", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "comets", name: "Comets", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "constellation", name: "Constellation", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "quasar", name: "Quasar", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "ringworld", name: "Ringed Planet", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "supernova", name: "Supernova", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "eclipse", name: "Eclipse", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "solarflare", name: "Solar Flare", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "asteroids", name: "Asteroid Belt", pack: "cosmos", family: "shader", hold: 1.1, glyphs: ".*o+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
+  { id: "laser", name: "Laser Show", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "disco", name: "Mirror Ball", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "dancefloor", name: "Dance Floor", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "plasmaball", name: "Plasma Globe", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "hologram", name: "Hologram", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "visualizer", name: "Radial Visualizer", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "neonsign", name: "Neon Tube", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "snake", name: "Neon Snake", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "glowsticks", name: "Glowsticks", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
+  { id: "neonrain", name: "Neon Rain", pack: "neon", family: "shader", hold: 1.1, glyphs: "+*=-", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "mag" },
   { id: "pendulum", name: "Pendulum Wave", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
   { id: "bounce", name: "Bounce", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
   { id: "fountain", name: "Fountain", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
@@ -106,8 +106,8 @@ var effects = [
   { id: "shatter", name: "Shatter", pack: "motion", family: "shader", hold: 1.1, glyphs: "~-:.", file: "ShaderFx.qml", label: "light", halo: 0.7, bracket: "cyn" }
 ]
 
-var packs = ["christmas", "classic", "racing", "terminal", "kinetic", "flux", "motion", "seasonal"]
-var packNames = { christmas: "Christmas", classic: "Classic", racing: "Racing", terminal: "Terminal", kinetic: "Kinetic", flux: "Flux", motion: "Motion", seasonal: "Seasonal" }
+var packs = ["christmas", "classic", "cosmos", "neon", "kinetic", "flux", "motion", "seasonal"]
+var packNames = { christmas: "Christmas", classic: "Classic", cosmos: "Cosmos", neon: "Neon", kinetic: "Kinetic", flux: "Flux", motion: "Motion", seasonal: "Seasonal" }
 function packName(p) { return packNames[p] || p }
 var kinds = ["button", "row", "tile", "art"]
 
@@ -115,8 +115,8 @@ var kinds = ["button", "row", "tile", "art"]
 var defaultMix = {
   christmas: { button: "candy", row: "lights", tile: "snow", art: "sleigh" },
   classic:   { button: "bracket", row: "dither", tile: "jade", art: "aurora" },
-  racing:    { button: "startlights", row: "telemetry", tile: "carbon", art: "nightrace" },
-  terminal:  { button: "caret", row: "gitgraph", tile: "tiling", art: "contrib" },
+  cosmos:    { button: "comets", row: "constellation", tile: "blackhole", art: "nebula" },
+  neon:      { button: "neonsign", row: "laser", tile: "dancefloor", art: "hologram" },
   kinetic:   { button: "strings", row: "pendulum", tile: "equalizer", art: "orbits" },
   flux:      { button: "prism", row: "pulsar", tile: "synthwave", art: "kaleido" },
   motion:    { button: "shockwave", row: "ribbons", tile: "ferrofluid", art: "lavalamp" }

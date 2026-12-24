@@ -2,13 +2,17 @@
 
 ## Unreleased
 
-- **Two new packs replace Design and Material:** 20 effects that never sit still, coloured entirely
+- **Cosmos and Neon replace Racing and Terminal**, and Julia Set replaces Rain Glass in Classic: 21 more
+  effects in constant motion, coloured from the theme.
+  - Cosmos: Black Hole, Nebula, Comets, Constellation, Quasar, Ringed Planet, Supernova, Eclipse, Solar Flare, Asteroid Belt.
+  - Neon: Laser Show, Mirror Ball, Dance Floor, Plasma Globe, Hologram, Radial Visualizer, Neon Tube, Neon Snake, Glowsticks, Neon Rain.
+- **Kinetic and Flux replace Design and Material:** 20 effects that never sit still, coloured entirely
   from the active theme and pushed around by the pointer, clicks and holds.
   - Kinetic: Pendulum Wave, Bounce, Fountain, Strings, Equalizer, Vortex, Swarm, Orbits, Helix, Spirograph.
   - Flux: Synthwave, Pulsar, Field Lines, Kaleidoscope, Moiré, Truchet, Fireflies, Lissajous, Prism, Ink Swirl.
 - **A shared motion layer** (Shockwave-style) for surface effects: the pointer bulges the surface like a
   lens, hovering sends a travelling ripple, clicks blast refracting shock rings, holding draws it in and
-  the completed hold releases a wave. Used across Classic, Racing, Terminal and the new packs.
+  the completed hold releases a wave. Used across Classic and the new packs.
 - **A finishing pass on all 72 shader effects:** dithered gradients (no banding), a soft 1 px edge instead
   of a hard clip and a faint glass bevel. When the pointer is outside, the key light now drifts slowly,
   so metals, glass and leather keep catching light.

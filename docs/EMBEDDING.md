@@ -79,9 +79,9 @@ a modified copy of Omarchy's panels.
 ## Effect ids
 
 Christmas: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe cocoa tinsel northstar knit`
-Classic: `dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain`
-Racing: `startlights kerb carbon nightrace shiftlights checkered livery telemetry apex burnout`
-Terminal: `caret tiling gitgraph contrib btop keycaps statusline bootlog diff pipes`
+Classic: `dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp julia`
+Cosmos: `blackhole nebula comets constellation quasar ringworld supernova eclipse solarflare asteroids`
+Neon: `laser disco dancefloor plasmaball hologram visualizer neonsign snake glowsticks neonrain`
 Kinetic: `pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro`
 Flux: `synthwave pulsar magnet kaleido moire truchet fireflies lissajous prism inkswirl`
 Motion: `shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`
