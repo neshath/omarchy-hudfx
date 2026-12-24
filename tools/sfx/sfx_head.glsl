@@ -86,3 +86,48 @@ float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - 
 float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
 float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
+// ---- motion layer (opt-in per effect via FX_MOTION = strength): the surface is a physical membrane ----
+// The pointer bulges it like a lens, hovering sends a travelling ripple, a slow swell keeps it alive,
+// holding draws it toward the press point, clicks blast shock rings through it and the completed hold
+// releases one big wave. mEnergy is how hard a shock front is passing (0..1), for glow and colour split.
+float mEnergy = 0.0;
+vec2 motionDisp(vec2 q, float s) {
+    vec2 o = vec2(0.0);
+    float e = 0.0, H = max(uSize.y, 1.0);
+    vec2 fc = focus(), d = q - fc;
+    float r = length(d);
+    vec2 n = d / max(r, 1.0);
+    o -= d * 0.2 * exp(-dot(d, d) / (H * H * 0.35)) * uInside;
+    float it = fract(uClock * 0.42);
+    float wv = exp(-pow((r - it * uSize.x * 0.8) / 9.0, 2.0)) * (1.0 - it) * uP;
+    o -= n * 3.5 * wv; e += wv * 0.45;
+    o += vec2(sin(q.y * 0.09 + uClock * 1.3 + q.x * 0.02), cos(q.x * 0.045 - uClock * 1.05)) * 1.1 * uP;
+    o += d * 0.16 * uHold * exp(-dot(d, d) / (H * H * 1.5));
+    for (int k = 0; k < 3; k++) {
+        vec4 kk = k == 0 ? uK0 : (k == 1 ? uK1 : uK2);
+        if (kk.w < 0.5 || kk.z > 1.0) continue;
+        vec2 dk = q - kk.xy;
+        float rk = length(dk);
+        float f = exp(-pow((rk - kk.z * 170.0) / 9.0, 2.0)) * (1.0 - kk.z);
+        o -= dk / max(rk, 1.0) * 8.0 * f; e += f;
+    }
+    if (uDone < 1.4) {
+        float f = exp(-pow((r - uDone * uSize.x * 0.9) / 14.0, 2.0)) * (1.0 - uDone / 1.4);
+        o -= n * 10.0 * f; e += f;
+    }
+    mEnergy = clamp(e, 0.0, 1.0) * min(s, 1.0);
+    return o * s;
+}
+// ---- kinetic/flux helpers ----
+float dotR(float d, float r) { return 1.0 - smoothstep(r - 0.6, r + 0.6, d); }
+float glowR(float d, float w) { return exp(-max(d, 0.0) / w); }
+vec3 deepBg() { return mix(cBg.rgb, cAcc.rgb, 0.05) * 0.9; }
+float kick(vec2 q, float rad, float life) {   // how hard recent clicks near q still push (0..)
+    float s = 0.0;
+    for (int k = 0; k < 3; k++) {
+        vec4 kk = k == 0 ? uK0 : (k == 1 ? uK1 : uK2);
+        if (kk.w < 0.5 || kk.z > life) continue;
+        s += exp(-dot(q - kk.xy, q - kk.xy) / (rad * rad)) * (1.0 - kk.z / life);
+    }
+    return s;
+}

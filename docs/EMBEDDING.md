@@ -82,8 +82,8 @@ Christmas: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust h
 Classic: `dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain`
 Racing: `startlights kerb carbon nightrace shiftlights checkered livery telemetry apex burnout`
 Terminal: `caret tiling gitgraph contrib btop keycaps statusline bootlog diff pipes`
-Design: `swiss riso mesh bauhaus opart glass isometric beam kinetic guilloche`
-Material: `chrome aluminium holo obsidian pave walnut ceramic mercury silk leather`
+Kinetic: `pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro`
+Flux: `synthwave pulsar magnet kaleido moire truchet fireflies lissajous prism inkswirl`
 Motion: `shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`
 
 The 72 shader effects added in 1.1 (the newer Christmas and Classic ones and all five new packs) all run through `effects/ShaderFx.qml`: one fragment shader each

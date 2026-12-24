@@ -18,8 +18,8 @@ control. Tinted from your Omarchy theme.
   Rain Glass
 - **Racing (10):** Start Lights, Kerb, Carbon Fibre, Night Race, Shift Lights, Chequered Flag, Livery, Telemetry, Apex, Burnout
 - **Terminal (10):** Caret, Tiling, Git Graph, Contributions, btop, Keycaps, Statusline, Boot Log, Diff, Pipes
-- **Design (10):** Swiss, Riso, Mesh Gradient, Bauhaus, Op Art, Glass, Isometric, Beam, Kinetic Type, Guilloche
-- **Material (10):** Liquid Chrome, Brushed Aluminium, Holographic Foil, Obsidian, Pave, Walnut, Ceramic, Mercury, Silk, Leather
+- **Kinetic (10):** Pendulum Wave, Bounce, Fountain, Strings, Equalizer, Vortex, Swarm, Orbits, Helix, Spirograph
+- **Flux (10):** Synthwave, Pulsar, Field Lines, Kaleidoscope, Moiré, Truchet, Fireflies, Lissajous, Prism, Ink Swirl
 - **Motion (10):** Shockwave, Ribbons, Ferrofluid, Lava Lamp, Dot Field, Murmuration, Tunnel, Liquid, Split-Flap, Shatter
 
 ## Install / remove
@@ -48,7 +48,7 @@ holding Space holds. `1` / `2` switch page, `T` turns effects on or off, Esc clo
 
 Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults come back. Keys:
 - `enabled`
-- `pack`: `christmas` | `classic` | `racing` | `terminal` | `design` | `material` | `motion` | `seasonal`
+- `pack`: `christmas` | `classic` | `racing` | `terminal` | `kinetic` | `flux` | `motion` | `seasonal`
   (seasonal is Christmas in December, Classic otherwise)
 - `mode`: `mix` | `single`
 - `effect`, `mix`
@@ -62,7 +62,7 @@ HUD FX never edits any other file.
 
     omarchy-shell hudfx toggle                     # effects on / off
     omarchy-shell hudfx open | close               # the panel
-    omarchy-shell hudfx setPack <christmas|classic|racing|terminal|design|material|motion|seasonal>
+    omarchy-shell hudfx setPack <christmas|classic|racing|terminal|kinetic|flux|motion|seasonal>
     omarchy-shell hudfx setMode <mix|single>
     omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, matrix
     omarchy-shell hudfx setMix <button|row|tile|art> <id>
@@ -77,8 +77,8 @@ cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow as
 electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain
 startlights kerb carbon nightrace shiftlights checkered livery telemetry apex burnout
 caret tiling gitgraph contrib btop keycaps statusline bootlog diff pipes
-swiss riso mesh bauhaus opart glass isometric beam kinetic guilloche
-chrome aluminium holo obsidian pave walnut ceramic mercury silk leather
+pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro
+synthwave pulsar magnet kaleido moire truchet fireflies lissajous prism inkswirl
 shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`.
 
 ### Optional keybinds (`~/.config/hypr/bindings.lua`)

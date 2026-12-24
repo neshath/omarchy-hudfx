@@ -1,8 +1,18 @@
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
+#ifdef FX_MOTION
+    vec2 dq = motionDisp(q, FX_MOTION);
+    vec4 c = effect(q + dq);
+    if (mEnergy > 0.04) {
+        // a passing shock front refracts: red and blue sampled further along the displacement
+        float en = mEnergy;
+        vec4 c2 = effect(q + dq * 1.45);
+        c.r = mix(c.r, c2.r, min(en * 1.5, 1.0));
+        c = add(c, mix(cAcc.rgb, vec3(1.0), 0.35), en * en * 0.4 * max(c.a, lvl(q)));
+    }
+#else
     vec4 c = effect(q);
-    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
-    // and ordered dither so smooth gradients don't band
+#endif
     float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
     c *= smoothstep(0.0, 1.0, e + 0.25);
     c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);

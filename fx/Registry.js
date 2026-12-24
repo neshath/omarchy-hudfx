@@ -74,26 +74,26 @@ var effects = [
   { id: "bootlog", name: "Boot Log", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "grn" },
   { id: "diff", name: "Diff", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "grn" },
   { id: "pipes", name: "Pipes", pack: "terminal", family: "shader", hold: 1.1, glyphs: "_$>|", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "cyn" },
-  { id: "swiss", name: "Swiss", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "red" },
-  { id: "riso", name: "Riso", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "dark", lm: 0.95, bracket: "mag" },
-  { id: "mesh", name: "Mesh Gradient", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "mag" },
-  { id: "bauhaus", name: "Bauhaus", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "yel" },
-  { id: "opart", name: "Op Art", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 1.0 },
-  { id: "glass", name: "Glass", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 0.7, bracket: "cyn" },
-  { id: "isometric", name: "Isometric", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 1.0 },
-  { id: "beam", name: "Beam", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 0.5, bracket: "mag" },
-  { id: "kinetic", name: "Kinetic Type", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 0.9 },
-  { id: "guilloche", name: "Guilloche", pack: "design", family: "shader", hold: 1.1, glyphs: "+-x/", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "yel" },
-  { id: "chrome", name: "Liquid Chrome", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "dark", lm: 0.9, bracket: "cyn" },
-  { id: "aluminium", name: "Brushed Aluminium", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "dark", lm: 0.9 },
-  { id: "holo", name: "Holographic Foil", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "dark", lm: 0.9, bracket: "mag" },
-  { id: "obsidian", name: "Obsidian", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "light", halo: 0.6, bracket: "mag" },
-  { id: "pave", name: "Pave", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "cyn" },
-  { id: "walnut", name: "Walnut", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "ora" },
-  { id: "ceramic", name: "Ceramic", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "dark", lm: 0.9, bracket: "grn" },
-  { id: "mercury", name: "Mercury", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "cyn" },
-  { id: "silk", name: "Silk", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "light", halo: 0.8, bracket: "mag" },
-  { id: "leather", name: "Leather", pack: "material", family: "shader", hold: 1.1, glyphs: ".:*+", file: "ShaderFx.qml", label: "light", halo: 0.6, bracket: "red" },
+  { id: "pendulum", name: "Pendulum Wave", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "bounce", name: "Bounce", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "fountain", name: "Fountain", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "strings", name: "Strings", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "equalizer", name: "Equalizer", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "vortex", name: "Vortex", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "swarm", name: "Swarm", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "orbits", name: "Orbits", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "helix", name: "Helix", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "spiro", name: "Spirograph", pack: "kinetic", family: "shader", hold: 1.1, glyphs: "o.*+", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "synthwave", name: "Synthwave", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "pulsar", name: "Pulsar", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "magnet", name: "Field Lines", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "kaleido", name: "Kaleidoscope", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "moire", name: "Moiré", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "truchet", name: "Truchet", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "fireflies", name: "Fireflies", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "lissajous", name: "Lissajous", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "prism", name: "Prism", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
+  { id: "inkswirl", name: "Ink Swirl", pack: "flux", family: "shader", hold: 1.1, glyphs: "~=-.", file: "ShaderFx.qml", label: "light", halo: 1.0, bracket: "acc" },
   { id: "shockwave", name: "Shockwave", pack: "motion", family: "shader", hold: 1.1, glyphs: "~-:.", file: "ShaderFx.qml", label: "light", halo: 0.7, bracket: "cyn" },
   { id: "ribbons", name: "Ribbons", pack: "motion", family: "shader", hold: 1.1, glyphs: "~-:.", file: "ShaderFx.qml", label: "light", halo: 0.9, bracket: "mag" },
   { id: "ferrofluid", name: "Ferrofluid", pack: "motion", family: "shader", hold: 1.1, glyphs: "~-:.", file: "ShaderFx.qml", label: "light", halo: 1.0 },
@@ -106,9 +106,8 @@ var effects = [
   { id: "shatter", name: "Shatter", pack: "motion", family: "shader", hold: 1.1, glyphs: "~-:.", file: "ShaderFx.qml", label: "light", halo: 0.7, bracket: "cyn" }
 ]
 
-var packs = ["christmas", "classic", "racing", "terminal", "design", "material", "motion", "seasonal"]
-var packNames = { christmas: "Christmas", classic: "Classic", racing: "Racing", terminal: "Terminal", design: "Design",
-                  material: "Material", motion: "Motion", seasonal: "Seasonal" }
+var packs = ["christmas", "classic", "racing", "terminal", "kinetic", "flux", "motion", "seasonal"]
+var packNames = { christmas: "Christmas", classic: "Classic", racing: "Racing", terminal: "Terminal", kinetic: "Kinetic", flux: "Flux", motion: "Motion", seasonal: "Seasonal" }
 function packName(p) { return packNames[p] || p }
 var kinds = ["button", "row", "tile", "art"]
 
@@ -118,8 +117,8 @@ var defaultMix = {
   classic:   { button: "bracket", row: "dither", tile: "jade", art: "aurora" },
   racing:    { button: "startlights", row: "telemetry", tile: "carbon", art: "nightrace" },
   terminal:  { button: "caret", row: "gitgraph", tile: "tiling", art: "contrib" },
-  design:    { button: "beam", row: "swiss", tile: "bauhaus", art: "mesh" },
-  material:  { button: "aluminium", row: "walnut", tile: "holo", art: "mercury" },
+  kinetic:   { button: "strings", row: "pendulum", tile: "equalizer", art: "orbits" },
+  flux:      { button: "prism", row: "pulsar", tile: "synthwave", art: "kaleido" },
   motion:    { button: "shockwave", row: "ribbons", tile: "ferrofluid", art: "lavalamp" }
 }
 
