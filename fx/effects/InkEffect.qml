@@ -12,10 +12,9 @@ FxEffect {
   property real dtv: 0.016
   property vector4d splat: Qt.vector4d(0, 0, 0, 0)
 
-  labelColor: palette ? palette.fg : "#ffffff"
-  labelMix: 0
-  halo: s ? Math.max(s.reveal, s.hold) * 0.9 : 0
-  haloColor: palette ? palette.bg : "#000000"
+  labelColor: palette ? palette.bg : "#000000"
+  labelMix: s ? Math.min(1, Math.max(s.reveal * 0.9, s.hold * 1.4)) : 0
+  halo: 0
   bracketColor: palette ? palette.blu : "#7aa2f7"
   busy: clock - lastHot < 2.5
 

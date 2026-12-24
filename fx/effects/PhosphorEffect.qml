@@ -11,7 +11,8 @@ FxEffect {
   readonly property real flash: Math.max(0, Math.exp(-(clock - flashT) * 11) - 0.01)
 
   labelColor: palette ? palette.bg : "#000000"
-  labelMix: s ? Math.min(1, s.hold * 1.5) : 0
+  // the lit scanlines are bright, so the label goes dark over them (as in the reference)
+  labelMix: s ? Math.min(1, Math.max(s.reveal * 1.15, s.hold * 1.5)) : 0
   halo: s ? s.reveal * 0.6 : 0
   haloColor: palette ? palette.bg : "#000000"
   bracketColor: palette ? palette.acc : "#7aa2f7"

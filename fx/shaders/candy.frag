@@ -1,6 +1,6 @@
 #version 440
 // Candy Cane (fx3.js:111): peppermint stripes revealed in a circle from the entry point, rolling like a
-// barber pole; gloss, a dark centre band for the label, a moving sheen, and dropped peppermint swirls.
+// barber pole; gloss, a dark centre band for the label, a moving sheen, and one rolling peppermint.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -14,8 +14,8 @@ layout(std140, binding = 0) uniform buf {
     float hold;       // 0..1
     float sheenX;     // sheen centre, px
     float intensity;
-    vec4 sw0; vec4 sw1; vec4 sw2; vec4 sw3;   // swirls: x, y, age 0..1 (<0 not started), live (0/1)
-    vec4 sw4; vec4 sw5; vec4 sw6; vec4 sw7;
+    vec4 mint;        // centre x, y, radius, roll angle
+    float mintA;
 };
 
 const vec3 CREAM = vec3(1.0, 0.957, 0.941);
@@ -56,33 +56,29 @@ void main() {
         col *= inCircle;
     }
 
-    // peppermint swirls (inside the reveal circle, like the reference's arc clip)
-    vec4 sws[8] = vec4[8](sw0, sw1, sw2, sw3, sw4, sw5, sw6, sw7);
-    for (int i = 0; i < 8; i++) {
-        vec4 q = sws[i];
-        if (q.w < 0.5 || q.z < 0.0) continue;
-        float u = q.z;
-        float rad = H * 0.42 * (1.0 - pow(1.0 - clamp(u * 3.0, 0.0, 1.0), 3.0));
-        float alpha = 1.0 - clamp((u - 0.55) / 0.45, 0.0, 1.0);
-        if (rad < 0.5 || alpha <= 0.0) continue;
-        vec2 d = p - q.xy;
+    // the peppermint (one disc, rolling: its sectors turn with the distance travelled)
+    if (mintA > 0.003 && mint.z > 0.5) {
+        float rad = mint.z;
+        vec2 d = p - mint.xy;
         float r = length(d);
-        // soft shadow under the disc
-        float sh = (1.0 - smoothstep(rad, rad + 4.0, length(d - vec2(0.0, 1.0)))) * 0.4 * alpha;
-        col = over(col, vec3(0.0), sh * inCircle);
+        float sh = (1.0 - smoothstep(rad, rad + 4.0, length(d - vec2(0.0, 1.5)))) * 0.45 * mintA;
+        col = over(col, vec3(0.0), sh);
         float disc = 1.0 - aastep(rad, r);
-        if (disc <= 0.0) continue;
-        float ang = atan(d.y, d.x) - u * 7.0;
-        float seg = mod(ang, 1.0471976);                     // 60-degree sectors
-        float wedge = aastep(0.0, seg) * (1.0 - aastep(0.55, seg)) * (1.0 - aastep(rad * 0.92, r));
-        vec3 c = mix(vec3(1.0), RED, wedge);
-        // highlight ellipse at (-0.3r, -0.35r), rotated -0.5
-        vec2 hd = d - vec2(-0.3, -0.35) * rad;
-        float cs = cos(0.5), sn = sin(0.5);
-        hd = vec2(cs * hd.x - sn * hd.y, sn * hd.x + cs * hd.y);
-        float hl = 1.0 - smoothstep(0.9, 1.0, length(hd / vec2(0.35 * rad, 0.18 * rad)));
-        c = mix(c, vec3(1.0), 0.6 * hl);
-        col = over(col, c, disc * alpha * inCircle);
+        if (disc > 0.0) {
+            float ang = atan(d.y, d.x) - mint.w;
+            float seg = mod(ang, 1.0471976);                     // 60-degree sectors
+            float wedge = aastep(0.0, seg) * (1.0 - aastep(0.55, seg)) * (1.0 - aastep(rad * 0.9, r));
+            vec3 c = mix(vec3(1.0), RED, wedge);
+            c = mix(c, RED * 0.8, 1.0 - aastep(rad * 0.14, r));  // red hub
+            float rim = aastep(rad * 0.9, r);                    // white rim, slightly shaded
+            c = mix(c, vec3(0.93), rim);
+            vec2 hd = d - vec2(-0.3, -0.35) * rad;
+            float cs = cos(0.5), sn = sin(0.5);
+            hd = vec2(cs * hd.x - sn * hd.y, sn * hd.x + cs * hd.y);
+            float hl = 1.0 - smoothstep(0.9, 1.0, length(hd / vec2(0.35 * rad, 0.18 * rad)));
+            c = mix(c, vec3(1.0), 0.55 * hl);
+            col = over(col, c, disc * mintA);
+        }
     }
 
     fragColor = col * qt_Opacity * clamp(intensity, 0.0, 1.0);

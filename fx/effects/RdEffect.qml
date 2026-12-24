@@ -12,7 +12,7 @@ FxEffect {
   property vector4d click: Qt.vector4d(0, 0, 0, 0)
 
   labelColor: palette ? palette.fg : "#ffffff"
-  labelMix: 0
+  labelMix: s ? Math.min(1, s.hold * 1.5) : 0   // the red hold pattern would swallow a red label
   halo: s ? Math.max(s.reveal, s.hold) * 0.9 : 0
   haloColor: palette ? palette.bg : "#000000"
   bracketColor: palette ? palette.grn : "#9ece6a"

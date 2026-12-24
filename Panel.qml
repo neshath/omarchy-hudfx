@@ -107,7 +107,7 @@ Panel {
           return
         }
         autoplay.stop()
-        var list = [row.surface, tile.surface, tile2.surface]
+        var list = [row.surface, tile.surface, useBtn.surface]
         for (var i = 0; i < list.length; i++) { list[i].pointerMove(list[i].width * 0.4, list[i].height * 0.5) }
         holdBtn.surface.pointerMove(holdBtn.width * 0.5, holdBtn.height * 0.5)
         holdBtn.surface.pointerPress()
@@ -117,7 +117,7 @@ Panel {
         id: stressEnd
         interval: 6000
         onTriggered: {
-          var list = [holdBtn.surface, row.surface, tile.surface, tile2.surface].concat(body.showcase(hudPage, []))
+          var list = [holdBtn.surface, row.surface, tile.surface, useBtn.surface].concat(body.showcase(hudPage, []))
           holdBtn.surface.pointerRelease()
           for (var i = 0; i < list.length; i++) list[i].pointerMove(-1e4, -1e4)
         }
@@ -191,7 +191,7 @@ Panel {
       Item {
         id: header
         anchors { top: parent.top; left: parent.left; right: parent.right }
-        height: Style.space(30)
+        height: Style.space(32)
         Text {
           id: title
           anchors.verticalCenter: parent.verticalCenter
@@ -201,12 +201,15 @@ Panel {
           font.pixelSize: Style.font.title
           font.bold: true
         }
-        Text {
-          anchors { left: title.right; leftMargin: Style.space(12); verticalCenter: parent.verticalCenter }
-          text: (store.enabled ? store.activePack.toUpperCase() + (store.pack === "seasonal" ? " · SEASONAL" : "")
-                 + " · " + (store.mode === "single" ? Registry.nameFor(store.effect).toUpperCase() : "MIX") : "EFFECTS OFF")
-          color: root.mutedFg
-          font.family: Style.font.family; font.pixelSize: Style.font.caption; font.letterSpacing: 2
+        ButtonGroup {
+          id: tabs
+          anchors { left: title.right; leftMargin: Style.space(16); verticalCenter: parent.verticalCenter }
+          options: [{ value: "hud", label: "HUD" }, { value: "studio", label: "STUDIO" }]
+          value: root.page
+          foreground: root.fg
+          accent: root.accent
+          fontSize: Style.font.caption
+          onChanged: function(v) { autoplay.stop(); root.page = v; flick.contentY = 0 }
         }
         ToggleSwitch {
           anchors.right: parent.right
@@ -216,22 +219,11 @@ Panel {
         }
       }
 
-      ButtonGroup {
-        id: tabs
-        anchors { top: header.bottom; topMargin: Style.space(10); left: parent.left }
-        options: [{ value: "hud", label: "HUD" }, { value: "studio", label: "STUDIO" }]
-        value: root.page
-        foreground: root.fg
-        accent: root.accent
-        fontSize: Style.font.caption + 1
-        onChanged: function(v) { autoplay.stop(); root.page = v; flick.contentY = 0 }
-      }
-
       // Both pages scroll when the screen is too short for them (small or scaled displays); keyboard
       // focus scrolls the focused control into view.
       Flickable {
         id: flick
-        anchors { top: tabs.bottom; topMargin: Style.space(14); left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors { top: header.bottom; topMargin: Style.space(14); left: parent.left; right: parent.right; bottom: parent.bottom }
         contentWidth: width
         contentHeight: (root.page === "hud" ? hudPage.height : studioPage.height) + Style.space(4)
         interactive: contentHeight > height + 1
@@ -273,11 +265,11 @@ Panel {
             fg: root.fg
           }
           Text {
+            visible: !store.enabled
             width: parent.width
-            text: (store.enabled ? "" : "Effects are off · ") + "Tab moves between controls · D demo · 2 Studio · T on/off · Esc close"
+            text: "Effects are off"
             color: root.mutedFg
             font.family: Style.font.family; font.pixelSize: Style.font.caption
-            wrapMode: Text.WordWrap
           }
         }
 
@@ -286,63 +278,60 @@ Panel {
           id: studioPage
           visible: root.page === "studio"
           width: flick.width
-          height: hint.y + hint.height
+          height: debugCol.y + debugCol.height
+          property bool more: false
 
+          // ‹ effect name ›
           Item {
             id: picker
             anchors { top: parent.top; left: parent.left; right: parent.right }
-            height: Style.space(26)
+            height: Style.space(28)
             Text {
-              anchors.verticalCenter: parent.verticalCenter
-              text: "GALLERY  " + (root.allIds.indexOf(root.studioEffect) + 1) + " / " + root.allIds.length
-              color: root.mutedFg
-              font.family: Style.font.family; font.pixelSize: Style.font.caption; font.letterSpacing: 2
+              anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+              text: "‹"; color: root.fg; font.family: Style.font.family; font.pixelSize: Style.font.title + 2
+              MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: root.stepStudio(-1) }
             }
-            Row {
-              anchors.right: parent.right
-              anchors.verticalCenter: parent.verticalCenter
-              spacing: Style.space(10)
+            Column {
+              anchors.centerIn: parent
+              spacing: Style.space(2)
               Text {
-                text: "‹"; color: root.fg; font.family: Style.font.family; font.pixelSize: Style.font.title
-                MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.stepStudio(-1) }
-              }
-              Text {
-                anchors.verticalCenter: parent.verticalCenter
-                text: Registry.nameFor(root.studioEffect).toUpperCase() + "  ·  " + Registry.byId(root.studioEffect).pack.toUpperCase()
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Registry.nameFor(root.studioEffect).toUpperCase()
                 color: root.fg
-                font.family: Style.font.family; font.pixelSize: Style.font.caption + 1; font.letterSpacing: 2; font.bold: true
+                font.family: Style.font.family; font.pixelSize: Style.font.caption + 2; font.letterSpacing: 2.5; font.bold: true
               }
               Text {
-                text: "›"; color: root.fg; font.family: Style.font.family; font.pixelSize: Style.font.title
-                MouseArea { anchors.fill: parent; anchors.margins: -6; cursorShape: Qt.PointingHandCursor; onClicked: root.stepStudio(1) }
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Registry.byId(root.studioEffect).pack.toUpperCase()
+                color: root.mutedFg
+                font.family: Style.font.family; font.pixelSize: Style.font.caption - 1; font.letterSpacing: 2
               }
+            }
+            Text {
+              anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+              text: "›"; color: root.fg; font.family: Style.font.family; font.pixelSize: Style.font.title + 2
+              MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: root.stepStudio(1) }
             }
           }
 
           HudButton {
             id: holdBtn
-            anchors { top: picker.bottom; topMargin: Style.space(12); left: parent.left }
+            anchors { top: picker.bottom; topMargin: Style.space(14); left: parent.left }
+            width: (parent.width - Style.space(12)) / 2
             hud: hudfxCtx; live: studioPage.visible
             effect: root.studioEffect
             holdToAct: true
             danger: true
-            text: "DISCONNECT ALL"
+            text: "HOLD TO CONFIRM"
           }
           HudButton {
             id: useBtn
-            anchors { top: holdBtn.top; left: holdBtn.right; leftMargin: Style.space(12) }
-            hud: hudfxCtx; live: studioPage.visible
-            effect: root.studioEffect
-            text: store.mode === "single" && store.effect === root.studioEffect ? "IN USE" : "USE EVERYWHERE"
-            onActivated: store.setEffect(root.studioEffect)
-          }
-          HudButton {
-            id: favBtn
             anchors { top: holdBtn.top; right: parent.right }
+            width: holdBtn.width
             hud: hudfxCtx; live: studioPage.visible
             effect: root.studioEffect
-            text: store.favourites.indexOf(root.studioEffect) >= 0 ? "★" : "☆"
-            onActivated: store.toggleFavourite(root.studioEffect)
+            text: store.mode === "single" && store.effect === root.studioEffect ? "IN USE" : "USE THIS EFFECT"
+            onActivated: store.setEffect(root.studioEffect)
           }
 
           HudRow {
@@ -350,41 +339,30 @@ Panel {
             anchors { top: holdBtn.bottom; topMargin: Style.space(12); left: parent.left; right: parent.right }
             hud: hudfxCtx; live: studioPage.visible
             effect: root.studioEffect
-            index: "02"
+            index: "01"
             name: "HTTPS://OMARCHY.ORG"
-            meta: "LINK · 5 M"
+            meta: "LINK"
           }
 
           HudTile {
             id: tile
-            anchors { top: row.bottom; topMargin: Style.space(12); left: parent.left }
-            width: (parent.width - Style.space(12)) / 2
+            anchors { top: row.bottom; topMargin: Style.space(12); left: parent.left; right: parent.right }
             hud: hudfxCtx; live: studioPage.visible
             effect: root.studioEffect
             icon: "󰖩"
             title: "WI-FI"
-            subtitle: "CABIN-5G · 5 GHZ"
-          }
-          HudTile {
-            id: tile2
-            anchors { top: tile.top; right: parent.right }
-            width: tile.width
-            hud: hudfxCtx; live: studioPage.visible
-            effect: root.studioEffect
-            icon: "󰂯"
-            title: "BLUETOOTH"
-            subtitle: "2 CONNECTED"
+            subtitle: "CABIN-5G · CONNECTED"
           }
 
           PanelSeparator {
             id: sep
-            anchors { top: tile.bottom; topMargin: Style.space(14); left: parent.left; right: parent.right }
+            anchors { top: tile.bottom; topMargin: Style.space(16); left: parent.left; right: parent.right }
             foreground: root.fg
           }
 
           Column {
             id: settingsCol
-            anchors { top: sep.bottom; topMargin: Style.space(10); left: parent.left; right: parent.right }
+            anchors { top: sep.bottom; topMargin: Style.space(8); left: parent.left; right: parent.right }
 
             SettingRow {
               width: parent.width; label: "PACK"; fg: root.fg
@@ -399,7 +377,7 @@ Panel {
               width: parent.width; label: "MODE"; fg: root.fg
               ButtonGroup {
                 anchors.verticalCenter: parent.verticalCenter
-                options: [{ value: "mix", label: "MIX" }, { value: "single", label: "SINGLE" }]
+                options: [{ value: "mix", label: "MIX" }, { value: "single", label: "ONE EFFECT" }]
                 value: store.mode; foreground: root.fg; accent: root.accent; fontSize: Style.font.caption
                 onChanged: function(v) { store.setMode(v) }
               }
@@ -412,17 +390,6 @@ Panel {
                 onPicked: function(id) { store.setEffect(id) }
               }
             }
-            Repeater {
-              model: store.mode === "mix" ? [["button", "BUTTONS"], ["row", "ROWS"], ["tile", "TILES"], ["art", "ART"]] : []
-              SettingRow {
-                required property var modelData
-                width: settingsCol.width; label: modelData[1]; fg: root.fg
-                EffectStepper {
-                  pack: store.pack; value: root.fx(modelData[0]); fg: root.fg; accent: root.accent
-                  onPicked: function(id) { store.setMix(modelData[0], id) }
-                }
-              }
-            }
             SettingRow {
               width: parent.width; label: "INTENSITY"; fg: root.fg
               KeySlider {
@@ -433,6 +400,43 @@ Panel {
               }
             }
             SettingRow {
+              width: parent.width; label: "REDUCE MOTION"; fg: root.fg
+              KeySwitch { checked: store.reduceMotion; accent: root.accent; onToggled: store.setReduceMotion(!store.reduceMotion) }
+            }
+
+            // More options: per-control effects (mix mode) and frame rate
+            Item {
+              id: moreRow
+              width: parent.width; height: Style.space(32)
+              activeFocusOnTab: true
+              Keys.onReturnPressed: studioPage.more = !studioPage.more
+              Keys.onSpacePressed: studioPage.more = !studioPage.more
+              Rectangle {
+                anchors.fill: parent; visible: moreRow.activeFocus
+                color: "transparent"; border.width: 2; border.color: root.accent
+                radius: Style.cornerRadius > 0 ? 4 : 0
+              }
+              Text {
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                text: (studioPage.more ? "▾  " : "▸  ") + "MORE OPTIONS"
+                color: root.mutedFg
+                font.family: Style.font.family; font.pixelSize: Style.font.caption; font.letterSpacing: 2
+              }
+              MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: studioPage.more = !studioPage.more }
+            }
+            Repeater {
+              model: studioPage.more && store.mode === "mix" ? [["button", "BUTTONS"], ["row", "ROWS"], ["tile", "TILES"], ["art", "ART"]] : []
+              SettingRow {
+                required property var modelData
+                width: settingsCol.width; label: modelData[1]; fg: root.fg
+                EffectStepper {
+                  pack: store.pack; value: root.fx(modelData[0]); fg: root.fg; accent: root.accent
+                  onPicked: function(id) { store.setMix(modelData[0], id) }
+                }
+              }
+            }
+            SettingRow {
+              visible: studioPage.more
               width: parent.width; label: "FRAME RATE"; fg: root.fg
               ButtonGroup {
                 anchors.verticalCenter: parent.verticalCenter
@@ -440,15 +444,6 @@ Panel {
                 value: String(store.fps); foreground: root.fg; accent: root.accent; fontSize: Style.font.caption
                 onChanged: function(v) { store.setFps(parseInt(v)) }
               }
-            }
-            Toggle {
-              width: parent.width
-              label: "Reduce motion"
-              description: "Calm fades only: no particles, no scramble"
-              checked: store.reduceMotion
-              foreground: root.fg; accent: root.accent
-              titleSize: Style.font.body
-              onClicked: store.setReduceMotion(!store.reduceMotion)
             }
           }
 
@@ -462,7 +457,7 @@ Panel {
             Repeater {
               model: store.debugHud ? [
                 { n: "hold btn", s: holdBtn.surface }, { n: "use btn", s: useBtn.surface },
-                { n: "row", s: row.surface }, { n: "tile", s: tile.surface }, { n: "tile 2", s: tile2.surface }
+                { n: "row", s: row.surface }, { n: "tile", s: tile.surface }
               ] : []
               Text {
                 required property var modelData
@@ -475,14 +470,6 @@ Panel {
             }
           }
 
-          Text {
-            id: hint
-            anchors { top: debugCol.bottom; topMargin: Style.space(10); left: parent.left; right: parent.right }
-            text: (store.enabled ? "" : "Effects are off · ") + "← → gallery · D demo · Tab controls · 1 HUD · Esc close"
-            color: root.mutedFg
-            font.family: Style.font.family; font.pixelSize: Style.font.caption
-            wrapMode: Text.WordWrap
-          }
       }
       }
     }

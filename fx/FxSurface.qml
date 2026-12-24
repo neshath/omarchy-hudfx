@@ -214,7 +214,7 @@ Item {
       Loader {
         id: overLoader
         anchors.fill: parent
-        sourceComponent: fxLoader.item ? fxLoader.item.overComponent : null
+        // set by loadEffect / unloadEffect (an imperative null would break a binding here)
       }
     }
   }
@@ -241,6 +241,7 @@ Item {
     if (!surface.running) return
     var file = surface.reduceMotion ? "effects/PlaceholderEffect.qml" : Registry.fileFor(surface.effect)
     fxLoader.setSource(Qt.resolvedUrl(file), { surface: surface })
+    if (fxLoader.item && fxLoader.item.overComponent) overLoader.sourceComponent = fxLoader.item.overComponent
   }
   onEffectChanged: loadEffect()
   Component.onDestruction: unloadEffect()

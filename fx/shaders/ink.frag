@@ -69,8 +69,13 @@ void main() {
     float gx = length(vec2(texture(field, uv + vec2(px.x, 0.0)).r - texture(field, uv - vec2(px.x, 0.0)).r, texture(field, uv + vec2(0.0, px.y)).r - texture(field, uv - vec2(0.0, px.y)).r));
     float a = smoothstep(0.02, 0.7, d), rimk = clamp(gx * 5.0, 0.0, 1.0) * smoothstep(0.05, 0.4, d), core = smoothstep(0.6, 1.2, d);
     vec3 c = mix(cInk.rgb, cDeep.rgb, core * 0.55);
+    // marbling: bands follow the density contours, so the current reads as moving ink, not a flat wash
+    vec2 g = uv * grid;
+    float marble = 0.5 + 0.5 * sin(d * 9.0 + gx * 24.0 + 0.21 * g.x + 2.2 * sin(0.17 * g.y + 0.05 * g.x));
+    c = mix(c, cDeep.rgb, 0.35 * marble * a);
+    c = mix(c, c * 0.55, (1.0 - marble) * 0.3 * a);
     c = mix(c, cRim.rgb, rimk * 0.85);
-    float al = max(a * 0.92, rimk) * (0.84 + 0.16 * hash2(floor(uv * grid)));
+    float al = max(a * (0.62 + 0.14 * marble), rimk) * (0.84 + 0.16 * hash2(floor(uv * grid)));
     if (r > 0.015) { float ar = smoothstep(0.02, 0.6, r); c = mix(c, cRed.rgb, ar); al = max(al, ar * 0.95); }
     al = clamp(al, 0.0, 1.0);
     fragColor = vec4(c * al, al) * qt_Opacity;
