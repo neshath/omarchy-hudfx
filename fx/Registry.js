@@ -37,6 +37,12 @@ var effects = [
 var packs = ["christmas", "classic", "seasonal"]
 var kinds = ["button", "row", "tile", "art"]
 
+// Mix-mode defaults per pack: a kind whose chosen effect is outside the active pack falls back here.
+var defaultMix = {
+  christmas: { button: "candy", row: "lights", tile: "snow", art: "sleigh" },
+  classic:   { button: "bracket", row: "dither", tile: "jade", art: "aurora" }
+}
+
 function byId(id) {
   for (var i = 0; i < effects.length; i++) if (effects[i].id === id) return effects[i]
   return null
@@ -65,6 +71,17 @@ function idsInPack(pack, date) {
   var out = []
   for (var i = 0; i < effects.length; i++) if (effects[i].pack === p) out.push(effects[i].id)
   return out
+}
+
+// The effect a control of `kind` shows for the given settings (pack, mode, effect, mix).
+function effectFor(settings, kind, date) {
+  var p = resolvePack(settings.pack, date)
+  if (settings.mode === "single" && has(settings.effect)) return settings.effect
+  var id = settings.mix ? settings.mix[kind] : ""
+  var e = byId(id)
+  if (e && (e.pack === p || kind === "art")) return id
+  var d = defaultMix[p] || defaultMix.christmas
+  return d[kind] || d.tile
 }
 
 // Next / previous effect id within a pack, wrapping. An id outside the pack starts at its first effect.
