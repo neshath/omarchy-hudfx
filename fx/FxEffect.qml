@@ -28,6 +28,17 @@ Item {
   function frame(dt) {}
   function reset() {}
 
+  // Cut every ShaderEffectSource link under this effect (called by the surface before unloading).
+  function teardown() {
+    var stack = [fx]
+    while (stack.length) {
+      var it = stack.pop()
+      if (it !== fx && it.sourceItem !== undefined && it.recursive !== undefined) it.sourceItem = null
+      var kids = it.children
+      for (var i = 0; kids && i < kids.length; i++) stack.push(kids[i])
+    }
+  }
+
   // Click events this effect has not consumed yet.
   function newClicks() {
     var out = []
@@ -39,4 +50,10 @@ Item {
   }
 
   function hex(c, a) { return Qt.rgba(c.r, c.g, c.b, a === undefined ? c.a : a) }
+  // A theme colour as a shader vec4 (rgb, alpha a), with a fallback when no palette is set.
+  function pv(key, fallback, a) {
+    var c = Qt.color(palette && palette[key] !== undefined ? palette[key] : fallback)
+    return Qt.vector4d(c.r, c.g, c.b, a === undefined ? 1 : a)
+  }
+  function v4(col, a) { var c = Qt.color(col); return Qt.vector4d(c.r, c.g, c.b, a === undefined ? 1 : a) }
 }

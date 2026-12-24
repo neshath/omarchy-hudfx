@@ -118,7 +118,7 @@ Item {
     velX = 0; velY = 0; speed = 0; fpsNow = 0
     if (fxLoader.item && fxLoader.item.reset) fxLoader.item.reset()
   }
-  onRunningChanged: if (!running) resetState()
+  onRunningChanged: { if (!running) resetState(); loadEffect() }
 
   // ---- clock --------------------------------------------------------------------------------
   property real _acc: 0
@@ -220,13 +220,22 @@ Item {
     color: "black"
   }
 
+  // Effects exist only while the host runs them (the panel is open). Before an effect is replaced or
+  // unloaded its texture links are cut (FxEffect.teardown): feedback loops and ShaderEffectSources
+  // that reference each other otherwise corrupt Qt Quick's window refcounts when items are destroyed.
+  function unloadEffect() {
+    overLoader.sourceComponent = null
+    if (fxLoader.item && fxLoader.item.teardown) fxLoader.item.teardown()
+    fxLoader.source = ""
+  }
   function loadEffect() {
+    unloadEffect()
+    if (!surface.running) return
     var file = surface.reduceMotion ? "effects/PlaceholderEffect.qml" : Registry.fileFor(surface.effect)
     fxLoader.setSource(Qt.resolvedUrl(file), { surface: surface })
   }
   onEffectChanged: loadEffect()
-  // Tear the effect down first, while the rest of the surface still exists.
-  Component.onDestruction: { overLoader.sourceComponent = null; fxLoader.source = "" }
+  Component.onDestruction: unloadEffect()
   onReduceMotionChanged: loadEffect()
   Component.onCompleted: loadEffect()
 
