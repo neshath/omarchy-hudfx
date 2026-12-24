@@ -54,7 +54,20 @@ Panel {
   function stepStudio(dir) {
     var i = allIds.indexOf(studioEffect)
     studioEffect = allIds[(i + (dir < 0 ? allIds.length - 1 : 1)) % allIds.length]
+  }  // first effect of the next (dir > 0) or previous pack in gallery order
+  function jumpPack(dir) {
+    var n = allIds.length, i = allIds.indexOf(studioEffect)
+    var packOf = function(k) { return Registry.byId(allIds[((k % n) + n) % n]).pack }
+    var cur = packOf(i), k = i
+    if (dir > 0) { while (packOf(k) === cur && k < i + n) k++ }
+    else {
+      while (packOf(k) === cur && k > i - n) k--          // into the previous pack
+      var prev = packOf(k)
+      while (packOf(k - 1) === prev && k > i - n) k--      // back to its first effect
+    }
+    studioEffect = allIds[((k % n) + n) % n]
   }
+
 
   Autoplay { id: autoplay }
 
@@ -180,6 +193,8 @@ Panel {
         case Qt.Key_Left: if (!studio) return; autoplay.stop(); root.stepStudio(-1); break
         case Qt.Key_Right: if (!studio) return; autoplay.stop(); root.stepStudio(1); break
         case Qt.Key_Home: if (!studio) return; autoplay.stop(); root.studioEffect = root.allIds[0]; break
+        case Qt.Key_PageDown: if (!studio) return; autoplay.stop(); root.jumpPack(1); break
+        case Qt.Key_PageUp: if (!studio) return; autoplay.stop(); root.jumpPack(-1); break
         case Qt.Key_D: autoplay.playing ? autoplay.stop() : (studio ? body.demo() : body.hudDemo()); break
         case Qt.Key_S: if (!store.debugHud) return; body.stress(); break
         default: return
@@ -302,9 +317,15 @@ Panel {
               }
               Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Registry.byId(root.studioEffect).pack.toUpperCase()
+                text: Registry.packName(Registry.byId(root.studioEffect).pack).toUpperCase() + "  ·  "
+                      + (root.allIds.indexOf(root.studioEffect) + 1) + " / " + root.allIds.length + "  ›"
                 color: root.mutedFg
                 font.family: Style.font.family; font.pixelSize: Style.font.caption - 1; font.letterSpacing: 2
+                // click: jump to the first effect of the next pack
+                MouseArea {
+                  anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
+                  onClicked: root.jumpPack(1)
+                }
               }
             }
             Text {
@@ -366,11 +387,12 @@ Panel {
 
             SettingRow {
               width: parent.width; label: "PACK"; fg: root.fg
-              ButtonGroup {
-                anchors.verticalCenter: parent.verticalCenter
-                options: [{ value: "christmas", label: "CHRISTMAS" }, { value: "classic", label: "CLASSIC" }, { value: "seasonal", label: "SEASONAL" }]
-                value: store.pack; foreground: root.fg; accent: root.accent; fontSize: Style.font.caption
-                onChanged: function(v) { store.setPack(v) }
+              EffectStepper {
+                options: Registry.packs.map(function(p) {
+                  return { value: p, label: Registry.packName(p) + (p === "seasonal" ? "" : "  ·  " + Registry.idsInPack(p).length) }
+                })
+                value: store.pack; fg: root.fg; accent: root.accent
+                onPicked: function(id) { store.setPack(id) }
               }
             }
             SettingRow {

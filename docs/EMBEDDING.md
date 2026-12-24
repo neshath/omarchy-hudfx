@@ -80,8 +80,13 @@ a modified copy of Omarchy's panels.
 
 Christmas: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe cocoa tinsel northstar knit`
 Classic: `dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain`
+Racing: `startlights kerb carbon nightrace shiftlights checkered livery telemetry apex burnout`
+Terminal: `caret tiling gitgraph contrib btop keycaps statusline bootlog diff pipes`
+Design: `swiss riso mesh bauhaus opart glass isometric beam kinetic guilloche`
+Material: `chrome aluminium holo obsidian pave walnut ceramic mercury silk leather`
+Motion: `shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`
 
-The 22 effects added in 1.1 all run through `effects/ShaderFx.qml`: one fragment shader each
+The 72 shader effects added in 1.1 (the newer Christmas and Classic ones and all five new packs) all run through `effects/ShaderFx.qml`: one fragment shader each
 (`shaders/sfx_<id>.frag`), fed a fixed set of uniforms (reveal, hold, clock, entry, cursor, the three newest
 clicks, ten theme colours). To add your own, write `shaders/sfx_<id>.frag` with an `effect(q)` function, compile
 it, and add a Registry entry with `file: "ShaderFx.qml"`.

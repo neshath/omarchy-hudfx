@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 · 2026-12-24
 
-- **22 new effects (50 in all).** Christmas: Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel,
+- **100 effects in seven packs.** Five new packs of ten, each effect lit, layered or physically animated:
+  - Racing: Start Lights, Kerb, Carbon Fibre, Night Race, Shift Lights, Chequered Flag, Livery, Telemetry, Apex, Burnout.
+  - Terminal: Caret, Tiling, Git Graph, Contributions, btop, Keycaps, Statusline, Boot Log, Diff, Pipes.
+  - Design: Swiss, Riso, Mesh Gradient, Bauhaus, Op Art, Glass, Isometric, Beam, Kinetic Type, Guilloche.
+  - Material: Liquid Chrome, Brushed Aluminium, Holographic Foil, Obsidian, Pave, Walnut, Ceramic, Mercury, Silk, Leather.
+  - Motion: Shockwave, Ribbons, Ferrofluid, Lava Lamp, Dot Field, Murmuration, Tunnel, Liquid, Split-Flap, Shatter.
+- The panel's pack picker is a ‹ › stepper; PgUp / PgDn and the pack label in the Studio jump between packs.
+- **22 more effects in the original packs.** Christmas: Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel,
   North Star, Winter Knit. Classic: Grid Warp, Halftone, Laser Scan, Glitch, Topographic, Cells, Plasma, Radar,
   Bokeh, Circuit, Oscilloscope, Hex Grid, Warp Speed, Rain Glass. Each reacts to hover, cursor, click and hold.
 

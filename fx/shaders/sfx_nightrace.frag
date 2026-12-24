@@ -1,0 +1,167 @@
+#version 440
+// HUD FX shader effect "nightrace" (ShaderFx.qml): standard uniforms; effect() returns premultiplied colour.
+layout(location = 0) in vec2 qt_TexCoord0;
+layout(location = 0) out vec4 fragColor;
+layout(std140, binding = 0) uniform buf {
+    mat4 qt_Matrix;
+    float qt_Opacity;
+    float uP;        // hover reveal 0..1
+    float uHold;     // hold progress 0..1
+    float uClock;    // s
+    vec2 uSize;      // px
+    vec2 uEntry;     // entry point, px
+    vec2 uCursor;    // cursor, px
+    vec2 uVel;       // cursor velocity, px/s
+    float uSince;    // s since the pointer entered
+    float uDone;     // s since a hold completed (large if never)
+    float uInside;   // 1 while the pointer is inside
+    float uSeed;     // per-control seed
+    float uM;        // reveal-radius normaliser
+    float uInt;      // intensity 0.3..1.5
+    float uSpeed;    // cursor speed, px/s
+    float uHolding;  // 1 while held
+    vec4 uK0; vec4 uK1; vec4 uK2;   // recent clicks: x, y, age (s), valid
+    vec4 cAcc; vec4 cFg; vec4 cBg; vec4 cRed; vec4 cYel; vec4 cGrn; vec4 cCyn; vec4 cMag; vec4 cOra; vec4 cBlu;
+};
+// ---- shared helpers (HUD FX) ----
+const float PI = 3.14159265;
+vec4 over(vec4 dst, vec3 c, float a) { a = clamp(a, 0.0, 1.0); return vec4(c * a + dst.rgb * (1.0 - a), a + dst.a * (1.0 - a)); }
+vec4 add(vec4 dst, vec3 c, float a) { a = max(a, 0.0); return vec4(dst.rgb + c * a, min(1.0, dst.a + a)); }
+float aastep(float edge, float x) { return smoothstep(edge - 0.7, edge + 0.7, x); }      // px units; no derivatives (safe in loops)
+float fill(float d) { return 1.0 - smoothstep(-0.6, 0.6, d); }   // d < 0 inside, px units
+float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash2(i), hash2(i + vec2(1, 0)), f.x), mix(hash2(i + vec2(0, 1)), hash2(i + vec2(1, 1)), f.x), f.y);
+}
+float snoise(vec2 p) { return vnoise(p) * 2.0 - 1.0; }      // -1..1, perlin-like
+float fbm(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+float eout(float t) { t = clamp(t, 0.0, 1.0); return 1.0 - pow(1.0 - t, 3.0); }
+float eio(float t) { t = clamp(t, 0.0, 1.0); return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0; }
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
+// reveal from the entry point with a noisy edge (core.js coverOf)
+float coverOf(vec2 q, vec2 entry, float p, float m, float n, float band, float na) {
+    return clamp((p * (1.0 + band) - length(q - entry) / m + (n - 0.5) * na) / band, 0.0, 1.0);
+}
+// 4-point sparkle (spark4), radius r, centred at 0
+float star4(vec2 q, float r) { q = abs(q) / r; return fill(min(q.x + q.y * 5.0, q.y + q.x * 5.0) - 1.0); }
+// 5-point star distance-ish (outer ro, inner ri)
+float star5d(vec2 q, float ro, float ri, float rotA) {
+    q = rot(-rotA) * q;
+    float a = atan(q.x, -q.y) + PI; float seg = 2.0 * PI / 5.0;
+    float k = mod(a, seg) - seg * 0.5; float r = length(q);
+    vec2 p = r * vec2(cos(k), abs(sin(k)));
+    vec2 A = vec2(ro, 0.0), B = vec2(ri * cos(seg * 0.5), ri * sin(seg * 0.5));
+    vec2 e = B - A; vec2 w = p - A; float h = clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+    float d = length(w - e * h);
+    float s = sign(e.x * w.y - e.y * w.x);
+    return d * s;   // < 0 inside
+}
+float sdSegment(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
+float sdEllipse(vec2 p, vec2 r) { float k = length(p / r); return (k - 1.0) * min(r.x, r.y); }   // approximate
+float sdBox(vec2 p, vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+// ---- end helpers ----
+// signed fbm (perlin-like, about -0.9..0.9), o octaves
+float fbmS(vec2 p, int o) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { if (i >= o) break; s += a * snoise(p) * 0.7; p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+float bayer8(vec2 c) {   // ordered-dither threshold 0..1 for cell c
+    ivec2 p = ivec2(mod(c, 8.0)); int v = 0;
+    for (int i = 0; i < 3; i++) { int bx = (p.x >> i) & 1, by = (p.y >> i) & 1; v = v * 4 + ((bx ^ by) * 2 + by); }
+    return (float(v) + 0.5) / 64.0;
+}
+float holdOf(float hold, float x, float w, float n, float band) {
+    if (hold <= 0.0) return 0.0;
+    return clamp((hold * (1.0 + band) - x / w + (n - 0.5) * 0.25) / band, 0.0, 1.0);
+}
+
+// ---- ShaderFx helpers ----
+float cov(vec2 q) { return coverOf(q, uEntry, uP, max(uM, 1.0), vnoise(q * 0.05 + uSeed * 0.013), 0.18, 0.14); }
+float hcov(vec2 q) { return holdOf(uHold, q.x, uSize.x, vnoise(q * 0.08 + 3.1), 0.06); }
+float lvl(vec2 q) { return max(cov(q), hcov(q)); }
+// the cursor while inside, else the entry point
+vec2 focus() { return uInside > 0.5 ? uCursor : uEntry; }
+float ringAt(vec2 q, vec4 k, float life, float spd, float w) {
+    if (k.w < 0.5 || k.z > life) return 0.0;
+    float d = abs(length(q - k.xy) - spd * k.z);
+    return (1.0 - smoothstep(0.0, w, d)) * (1.0 - k.z / life);
+}
+float rings(vec2 q, float life, float spd, float w) { return ringAt(q, uK0, life, spd, w) + ringAt(q, uK1, life, spd, w) + ringAt(q, uK2, life, spd, w); }
+float burstAt(vec2 q, vec4 k, float life, float spd, float grav, float r) {
+    if (k.w < 0.5 || k.z > life) return 0.0;
+    float t = k.z, s = 0.0;
+    for (int i = 0; i < 12; i++) {
+        float fi = float(i);
+        float a = fi / 12.0 * 6.2832 + hash1(fi + k.x * 0.37) * 0.5;
+        float v = spd * (0.55 + 0.6 * hash1(fi * 1.7 + k.y * 0.11));
+        vec2 at = k.xy + vec2(cos(a), sin(a)) * v * t + vec2(0.0, 0.5 * grav * t * t);
+        s += 1.0 - smoothstep(r * 0.4, r * 1.2, length(q - at));
+    }
+    return min(1.0, s) * (1.0 - t / life);
+}
+float bursts(vec2 q, float life, float spd, float grav, float r) { return burstAt(q, uK0, life, spd, grav, r) + burstAt(q, uK1, life, spd, grav, r) + burstAt(q, uK2, life, spd, grav, r); }
+// a flash that fades over `life` after the newest click / after a completed hold
+float clickFlash(float life) { return uK0.w > 0.5 ? max(0.0, 1.0 - uK0.z / life) : 0.0; }
+float doneFlash(float life) { return max(0.0, 1.0 - uDone / life); }
+vec3 pal5(float t) {
+    t = fract(t) * 5.0;
+    vec3 a = cAcc.rgb, b = cCyn.rgb, c = cMag.rgb, d = cYel.rgb, e = cGrn.rgb;
+    if (t < 1.0) return mix(a, b, t);
+    if (t < 2.0) return mix(b, c, t - 1.0);
+    if (t < 3.0) return mix(c, d, t - 2.0);
+    if (t < 4.0) return mix(d, e, t - 3.0);
+    return mix(e, a, t - 4.0);
+}
+// lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
+vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
+float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
+float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
+vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// ---- effect ----
+// Night Race: a long exposure of a curving track after dark: white headlight trails one way and red tail
+// lights the other. The lanes lean toward the pointer, holding brings out more traffic with longer
+// trails, and the completed hold sends one blazing streak through.
+vec4 effect(vec2 q) {
+    vec4 col = vec4(0.0);
+    float lv = lvl(q);
+    if (lv < 0.002) return col;
+    col = over(col, vec3(0.015, 0.02, 0.045), lv * 0.6);
+    float lanes = clamp(floor(uSize.y / 7.0), 4.0, 8.0);
+    vec2 fc = focus();
+    float traffic = 0.45 + 0.55 * uHold;
+    float bend = (fc.y - uSize.y * 0.5) * 0.35 * exp(-pow((q.x - fc.x) / (uSize.x * 0.3), 2.0)) * uInside;
+    for (int k = 0; k < 8; k++) {
+        float fk = float(k);
+        if (fk >= lanes) break;
+        float t = (fk + 0.5) / lanes;
+        float dir = fk < lanes * 0.5 ? 1.0 : -1.0;
+        float y = uSize.y * (0.1 + 0.8 * t) + sin(q.x * 0.012 + uSeed + fk * 0.15) * uSize.y * 0.12 + bend;
+        float dy = abs(q.y - y);
+        if (dy > 7.0) continue;
+        float spacing = 60.0 + 70.0 * hash1(fk * 3.1 + uSeed);
+        float v = 110.0 + 90.0 * hash1(fk * 1.7);
+        float u = (dir * q.x - v * uClock) / spacing;
+        float show = step(hash2(vec2(floor(u), fk + uSeed)), traffic);
+        float back = (1.0 - fract(u)) * spacing;
+        float trail = exp(-back / (25.0 + 55.0 * uHold)) * show;
+        float head = exp(-back * back / 5.0) * show;
+        vec3 c = dir > 0.0 ? vec3(1.0, 0.93, 0.8) : mix(vec3(1.0, 0.07, 0.04), cRed.rgb, 0.3);
+        if (hash1(fk * 9.1 + uSeed) > 0.78) c = mix(cOra.rgb, vec3(1.0, 0.7, 0.2), 0.5);
+        float core = exp(-dy * dy / 0.7);
+        float glow = exp(-dy / 2.0) * 0.4;
+        col = add(col, c, (trail * (core + glow) + head * (core * 1.6 + glow * 2.0)) * lv);
+    }
+    if (uDone < 1.0) {
+        float back = uDone * uSize.x * 2.6 - q.x;
+        float dy = abs(q.y - uSize.y * 0.5 - sin(q.x * 0.012 + uSeed) * uSize.y * 0.12);
+        float s = (back > 0.0 ? exp(-back / (uSize.x * 0.5)) : exp(-back * back * 0.1)) * (1.0 - uDone);
+        col = add(col, mix(cAcc.rgb, vec3(1.0), 0.6), s * (exp(-dy * dy / 2.0) * 1.6 + exp(-dy / 4.0) * 0.6));
+    }
+    return col;
+}
+
+void main() {
+    vec2 q = qt_TexCoord0 * uSize;
+    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+}

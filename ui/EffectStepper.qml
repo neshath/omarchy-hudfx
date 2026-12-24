@@ -7,6 +7,8 @@ Item {
   id: st
   property string value: ""
   property string pack: "christmas"
+  // optional fixed choices [{ value, label }] instead of a pack's effects (e.g. the pack picker)
+  property var options: []
   property color fg: Commons.Color.popups.text
   property color accent: Commons.Color.accent
   signal picked(string id)
@@ -16,7 +18,17 @@ Item {
   activeFocusOnTab: true
   anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
-  function step(dir) { st.picked(Registry.step(st.pack, st.value, dir)) }
+  function step(dir) {
+    if (st.options.length) {
+      var i = 0
+      for (var k = 0; k < st.options.length; k++) if (st.options[k].value === st.value) i = k
+      st.picked(st.options[(i + (dir < 0 ? st.options.length - 1 : 1)) % st.options.length].value)
+    } else st.picked(Registry.step(st.pack, st.value, dir))
+  }
+  function labelFor(v) {
+    for (var k = 0; k < st.options.length; k++) if (st.options[k].value === v) return st.options[k].label
+    return Registry.nameFor(v)
+  }
   Keys.onLeftPressed: step(-1)
   Keys.onRightPressed: step(1)
 
@@ -38,7 +50,7 @@ Item {
     width: parent.width - Style.space(56)
     horizontalAlignment: Text.AlignHCenter
     elide: Text.ElideRight
-    text: Registry.nameFor(st.value).toUpperCase()
+    text: st.labelFor(st.value).toUpperCase()
     color: st.fg
     font.family: Style.font.family; font.pixelSize: Style.font.caption + 1; font.letterSpacing: 2; font.bold: true
   }

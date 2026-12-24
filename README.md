@@ -8,7 +8,7 @@ control. Tinted from your Omarchy theme.
 
 ## Effects
 
-50 effects in two packs:
+100 effects in seven packs:
 
 - **Christmas (18):** Snowfall, String Lights, Holly, Candy Cane, Santa Sleigh, Frost, Ornaments, Gift Wrap, Aurora,
   Stardust, Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel, North Star, Winter Knit
@@ -16,6 +16,11 @@ control. Tinted from your Omarchy theme.
   Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade, Grid Warp,
   Halftone, Laser Scan, Glitch, Topographic, Cells, Plasma, Radar, Bokeh, Circuit, Oscilloscope, Hex Grid, Warp Speed,
   Rain Glass
+- **Racing (10):** Start Lights, Kerb, Carbon Fibre, Night Race, Shift Lights, Chequered Flag, Livery, Telemetry, Apex, Burnout
+- **Terminal (10):** Caret, Tiling, Git Graph, Contributions, btop, Keycaps, Statusline, Boot Log, Diff, Pipes
+- **Design (10):** Swiss, Riso, Mesh Gradient, Bauhaus, Op Art, Glass, Isometric, Beam, Kinetic Type, Guilloche
+- **Material (10):** Liquid Chrome, Brushed Aluminium, Holographic Foil, Obsidian, Pave, Walnut, Ceramic, Mercury, Silk, Leather
+- **Motion (10):** Shockwave, Ribbons, Ferrofluid, Lava Lamp, Dot Field, Murmuration, Tunnel, Liquid, Split-Flap, Shatter
 
 ## Install / remove
 
@@ -31,8 +36,8 @@ Click the HUD FX icon in the bar to open the panel. It has two pages:
 - **HUD:** a Now Playing card (works with any MPRIS player: Spotify, mpv, browsers…) with seek, previous,
   play / pause and next, and a calendar with ISO week numbers and ‹ › month navigation. Every part is
   an effect surface: hover it, click it, or hold the hold-to-act ones.
-- **Studio:** a gallery of all 50 effects on a sample button, row and tile (← → to browse, D for a short
-  demo, **Use everywhere** to apply one), and the settings: pack, mode (a different effect per control
+- **Studio:** a gallery of all 100 effects on a sample button, row and tile (← → to browse, PgUp / PgDn to jump
+  between packs, D for a short demo, **Use everywhere** to apply one), and the settings: pack, mode (a different effect per control
   kind, or one everywhere), the effect for buttons / rows / tiles / art, intensity, frame rate and
   reduce motion.
 
@@ -43,7 +48,8 @@ holding Space holds. `1` / `2` switch page, `T` turns effects on or off, Esc clo
 
 Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults come back. Keys:
 - `enabled`
-- `pack`: `christmas` | `classic` | `seasonal` (seasonal is Christmas in December, Classic otherwise)
+- `pack`: `christmas` | `classic` | `racing` | `terminal` | `design` | `material` | `motion` | `seasonal`
+  (seasonal is Christmas in December, Classic otherwise)
 - `mode`: `mix` | `single`
 - `effect`, `mix`
 - `intensity`: 0.3–1.5
@@ -56,7 +62,7 @@ HUD FX never edits any other file.
 
     omarchy-shell hudfx toggle                     # effects on / off
     omarchy-shell hudfx open | close               # the panel
-    omarchy-shell hudfx setPack <christmas|classic|seasonal>
+    omarchy-shell hudfx setPack <christmas|classic|racing|terminal|design|material|motion|seasonal>
     omarchy-shell hudfx setMode <mix|single>
     omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, matrix
     omarchy-shell hudfx setMix <button|row|tile|art> <id>
@@ -68,7 +74,12 @@ HUD FX never edits any other file.
 
 Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe
 cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost
-electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain`.
+electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp rain
+startlights kerb carbon nightrace shiftlights checkered livery telemetry apex burnout
+caret tiling gitgraph contrib btop keycaps statusline bootlog diff pipes
+swiss riso mesh bauhaus opart glass isometric beam kinetic guilloche
+chrome aluminium holo obsidian pave walnut ceramic mercury silk leather
+shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`.
 
 ### Optional keybinds (`~/.config/hypr/bindings.lua`)
 
