@@ -57,6 +57,10 @@ Item {
       var b = root.parseBool(value); return root.result(b !== null && store.setReduceMotion(b))
     }
     function toggleFavourite(id: string): string { return root.result(store.toggleFavourite(id)) }
+    function setSystemButtons(value: string): string {
+      var b = root.parseBool(value); return root.result(b !== null && store.setSystemButtons(b))
+    }
+    function systemButtons(): string { return root.result(store.setSystemButtons(!store.systemButtons)) }
     function setDebugHud(value: string): string {
       var b = root.parseBool(value); return root.result(b !== null && store.setDebugHud(b))
     }

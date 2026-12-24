@@ -26,6 +26,7 @@ Item {
   property int fps: 60                      // 30 | 60 cap
   property string label: ""                 // seeds the randomness and the scramble
   property bool brackets: true
+  property real bracketOut: 5            // how far the corner brackets sit outside the rect (negative = inside)
   property bool interactive: true
 
   default property alias content: contentLayer.data
@@ -260,8 +261,8 @@ Item {
       width: 7; height: 7
       opacity: b
       visible: b > 0.002
-      x: (sx < 0 ? -5 : surface.width - 2) + sx * (1 - b) * 5
-      y: (sy < 0 ? -5 : surface.height - 2) + sy * (1 - b) * 5
+      x: (sx < 0 ? -surface.bracketOut : surface.width - 7 + surface.bracketOut) + sx * (1 - b) * 5
+      y: (sy < 0 ? -surface.bracketOut : surface.height - 7 + surface.bracketOut) + sy * (1 - b) * 5
       Rectangle { width: 7; height: 1; color: parent.tone; y: parent.sy < 0 ? 0 : 6 }
       Rectangle { width: 1; height: 7; color: parent.tone; x: parent.sx < 0 ? 0 : 6 }
     }

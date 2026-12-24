@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "system"
 
 // Bar icon with a status dot. Loads Panel.qml through a Loader and forwards the panel contract
 // (opened, open, close, popoutSwitchClosing, closeForPopoutSwitch) for shell summon/hide routing.
@@ -27,6 +28,16 @@ BarWidget {
   function closeForPopoutSwitch() { if (panelLoader.item) panelLoader.item.closeForPopoutSwitch() }
 
   SettingsStore { id: store }
+  ThemePalette { id: themePal }
+
+  // HUD FX on the shell's own buttons: this bar and the panels it opens (not HUD FX's own panel).
+  SystemButtons {
+    from: root
+    exclude: panelLoader.item
+    store: store
+    palette: themePal
+    active: store.loaded && store.enabled && store.systemButtons
+  }
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()

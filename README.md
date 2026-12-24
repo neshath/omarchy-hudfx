@@ -1,8 +1,9 @@
 # HUD FX
 
 Interaction effects that live inside your buttons. Hover a control and the effect reveals itself from where
-your cursor came in; click and it reacts; hold and it fills until the action fires. Nothing ever leaves the
-control. Tinted from your Omarchy theme.
+your cursor came in; click and it reacts; hold and it fills until the action fires. Tinted from your Omarchy
+theme. With **System buttons** on (the default), the button effect also plays on the outlined buttons in
+Omarchy's own bar panels and popups.
 
 ![HUD FX on Tokyo Night](preview.png)
 
@@ -44,6 +45,24 @@ Click the HUD FX icon in the bar to open the panel. It has two pages:
 **Keyboard:** Tab / Shift+Tab reach every control (focus shows the effect), Return or Space activates,
 holding Space holds. `1` / `2` switch page, `T` turns effects on or off, Esc closes.
 
+## System buttons
+
+With System buttons on, the effect you've picked for buttons also plays on the outlined buttons inside the
+Omarchy shell's own panels and popups (for example the DNS provider buttons in Network). Hover one and it
+lights up exactly inside its outline, with the HUD corner brackets; press it and it reacts.
+
+- Only buttons drawn with an outline. Plain rows, sliders, switches and the bar icons keep Omarchy's own look.
+- Only the shell's panels and popups. Other apps (Files, Chromium, terminals) are never touched.
+- HUD FX's own panel already has its effects, so it's skipped.
+
+How it works: HUD FX runs inside the Omarchy shell, so it finds the shell's outlined buttons in the open
+panel windows and places the effect inside each one, at its exact size and corner radius. It only listens
+for hover, so clicks still go to the shell exactly as before. Nothing under Omarchy's install folder is
+changed: the effect layers are added while the setting is on and removed when it's switched off or the
+plugin is disabled.
+
+Switch it off in the panel (Studio › **SYSTEM BUTTONS**) or with `omarchy-shell hudfx setSystemButtons false`.
+
 ## Settings
 
 Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults come back. Keys:
@@ -54,6 +73,7 @@ Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults c
 - `effect`, `mix`
 - `intensity`: 0.3–1.5
 - `fps`: 30 | 60
+- `systemButtons`: `true` | `false` (on by default)
 - `reduceMotion`, `favourites`, `debugHud`
 
 HUD FX never edits any other file.
@@ -64,13 +84,15 @@ HUD FX never edits any other file.
     omarchy-shell hudfx open | close               # the panel
     omarchy-shell hudfx setPack <christmas|classic|cosmos|neon|kinetic|flux|motion|seasonal>
     omarchy-shell hudfx setMode <mix|single>
-    omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, matrix
+    omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, shockwave
     omarchy-shell hudfx setMix <button|row|tile|art> <id>
     omarchy-shell hudfx next | prev                # cycle the single effect within the pack
     omarchy-shell hudfx setIntensity <0.3-1.5>
     omarchy-shell hudfx setFps <30|60>
     omarchy-shell hudfx setReduceMotion <true|false>
-    omarchy-shell hudfx status                     # JSON snapshot
+    omarchy-shell hudfx setSystemButtons <true|false> # effects on the shell's outlined buttons
+    omarchy-shell hudfx systemButtons                 # toggle System buttons
+    omarchy-shell hudfx status                        # JSON snapshot
 
 Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe
 cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine

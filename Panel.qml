@@ -422,6 +422,10 @@ Panel {
               }
             }
             SettingRow {
+              width: parent.width; label: "SYSTEM BUTTONS"; fg: root.fg
+              KeySwitch { checked: store.systemButtons; accent: root.accent; onToggled: store.setSystemButtons(!store.systemButtons) }
+            }
+            SettingRow {
               width: parent.width; label: "REDUCE MOTION"; fg: root.fg
               KeySwitch { checked: store.reduceMotion; accent: root.accent; onToggled: store.setReduceMotion(!store.reduceMotion) }
             }

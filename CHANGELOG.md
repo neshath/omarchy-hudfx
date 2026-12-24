@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **System buttons** (on by default): the button effect now also plays on the outlined buttons in the Omarchy
+  shell's own panels and popups (for example Network's DNS buttons), with the HUD corner brackets drawn just
+  inside each button. The effect is placed inside each button in-process, at its exact size and corner
+  radius, and only listens for hover, so clicks are unchanged. Rows, sliders, switches, bar icons, other apps
+  and HUD FX's own panel are left alone. Panel switch (Studio › SYSTEM BUTTONS), `setSystemButtons
+  <true|false>` and `systemButtons` commands.
+- FxSurface: `bracketOut` sets how far the corner brackets sit outside the rect (negative draws them inside).
+
 ## 1.2.0 · 2026-12-25
 
 - **Twenty new Classic effects replace numbers 30–49** (Bracket through Warp Speed):
