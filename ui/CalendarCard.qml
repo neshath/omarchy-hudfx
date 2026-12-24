@@ -103,7 +103,8 @@ Item {
             readonly property date d: cal.dayAt(week.w * 7 + index)
             readonly property bool inMonth: d.getMonth() === cal.month
             readonly property bool isToday: d.toDateString() === cal.today.toDateString()
-            objectName: isToday ? "showcase" : ""
+            objectName: "cal-" + (week.w * 7 + index) + (isToday ? " showcase cal-today" : "")
+              + (inMonth && d.getMonth() === 11 && d.getDate() === 25 ? " cal-xmas" : "")
             width: cal.cellW; height: cal.cellH
             hud: cal.hud; live: cal.live
             kind: "tile"; effect: cal.cellEffect

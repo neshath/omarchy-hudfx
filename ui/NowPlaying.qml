@@ -48,6 +48,7 @@ Item {
 
   HudControl {
     id: art
+    objectName: "np-art"
     width: Style.space(112); height: width
     hud: np.hud; live: np.live
     kind: "art"; effect: np.artEffect; ambient: true
@@ -64,7 +65,7 @@ Item {
 
   HudControl {
     id: track
-    objectName: "showcase"
+    objectName: "np-track showcase"
     anchors { left: art.right; leftMargin: Style.space(12); right: parent.right; top: parent.top }
     height: Style.space(44)
     hud: np.hud; live: np.live
@@ -91,6 +92,7 @@ Item {
 
   HudControl {
     id: seek
+    objectName: "np-seek"
     anchors { left: track.left; right: parent.right; top: track.bottom; topMargin: Style.space(8) }
     height: Style.space(22)
     hud: np.hud; live: np.live
@@ -134,19 +136,21 @@ Item {
     spacing: Style.space(8)
     HudButton {
       hud: np.hud; live: np.live; effect: np.buttonEffect
+      objectName: "np-prev"
       text: "⏮  PREV"
       enabled: np.has && np.player.canGoPrevious
       onActivated: np.player.previous()
     }
     HudButton {
       hud: np.hud; live: np.live; effect: np.buttonEffect
-      objectName: "showcase"
+      objectName: "np-play showcase"
       text: np.has && np.player.isPlaying ? "⏸  PAUSE" : "▶  PLAY"
       enabled: np.has && np.player.canTogglePlaying
       onActivated: np.player.togglePlaying()
     }
     HudButton {
       hud: np.hud; live: np.live; effect: np.buttonEffect
+      objectName: "np-next"
       text: "NEXT  ⏭"
       enabled: np.has && np.player.canGoNext
       onActivated: np.player.next()

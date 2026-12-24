@@ -93,7 +93,7 @@ Panel {
       // Every control under `item` whose objectName is "showcase" (HUD page stress / preview shots).
       function showcase(item, out) {
         if (!item) return out
-        if (item.objectName === "showcase" && item.surface) out.push(item.surface)
+        if (String(item.objectName).split(" ").indexOf("showcase") >= 0 && item.surface) out.push(item.surface)
         var k = item.children
         for (var i = 0; k && i < k.length; i++) showcase(k[i], out)
         return out
@@ -122,6 +122,51 @@ Panel {
           for (var i = 0; i < list.length; i++) list[i].pointerMove(-1e4, -1e4)
         }
       }
+      // The HUD control tagged `name` in its objectName (space-separated tags).
+      function tagged(item, name) {
+        if (!item) return null
+        if (String(item.objectName).split(" ").indexOf(name) >= 0 && item.surface) return item.surface
+        var k = item.children
+        for (var i = 0; k && i < k.length; i++) { var r = tagged(k[i], name); if (r) return r }
+        return null
+      }
+      // D on the HUD page: a scripted pass over Now Playing and the calendar (the panel can't be hovered
+      // by scripts, so this shows every control's effect for previews and screenshots).
+      function hudDemo() {
+        if (!store.enabled || root.page !== "hud") return
+        function t(n) { return body.tagged(hudPage, n) }
+        var tr = t("np-track"), art = t("np-art"), sk = t("np-seek"), pv = t("np-prev"), pl = t("np-play"), nx = t("np-next")
+        var st = [
+          { s: tr, t: "move", from: [-0.05, 0.5], to: [0.4, 0.5], d: 0.6 }, { t: "wait", d: 1.2 },
+          { s: tr, t: "move", from: [0.4, 0.5], to: [0.9, 0.45], d: 1.0 }, { t: "wait", d: 0.4 },
+          { s: tr, t: "move", from: [0.9, 0.45], to: [0.95, 1.6], d: 0.3 },
+          { s: art, t: "move", from: [1.2, 0.3], to: [0.5, 0.5], d: 0.5 }, { t: "wait", d: 3.5 },
+          { s: art, t: "move", from: [0.5, 0.5], to: [1.3, 0.6], d: 0.3 },
+          { s: sk, t: "move", from: [-0.05, 0.5], to: [0.6, 0.5], d: 1.0 }, { t: "wait", d: 0.6 },
+          { s: sk, t: "move", from: [0.6, 0.5], to: [0.6, 1.8], d: 0.25 }
+        ]
+        var btns = [pv, pl, nx]
+        for (var b = 0; b < btns.length; b++) {
+          if (!btns[b] || !btns[b].parent.enabled) continue
+          st.push({ s: btns[b], t: "move", from: [0.2, -0.4], to: [0.5, 0.5], d: 0.35 }, { t: "wait", d: 0.8 })
+          if (btns[b] === pl) st.push({ s: pl, t: "down" }, { t: "wait", d: 0.1 }, { s: pl, t: "up" }, { t: "wait", d: 1.2 }, { s: pl, t: "down" }, { t: "wait", d: 0.1 }, { s: pl, t: "up" }, { t: "wait", d: 0.6 })
+          st.push({ s: btns[b], t: "move", from: [0.5, 0.5], to: [0.8, 1.6], d: 0.2 })
+        }
+        var row = [0, 1, 2, 3, 4, 5, 6, 13, 12, 11]
+        for (var r = 0; r < row.length; r++) {
+          var cell = t("cal-" + row[r]); if (!cell) continue
+          var fwd = r < 7
+          st.push({ s: cell, t: "move", from: [fwd ? -0.1 : 1.1, 0.5], to: [fwd ? 1.1 : -0.1, 0.5], d: 0.5 })
+        }
+        var td = t("cal-today")
+        if (td) st.push({ s: td, t: "move", from: [0.5, -0.4], to: [0.5, 0.5], d: 0.4 }, { t: "wait", d: 1.4 },
+                        { s: td, t: "down" }, { t: "wait", d: 0.1 }, { s: td, t: "up" }, { t: "wait", d: 1.4 },
+                        { s: td, t: "move", from: [0.5, 0.5], to: [1.5, 0.5], d: 0.3 })
+        var xm = t("cal-xmas")
+        if (xm) st.push({ s: xm, t: "move", from: [-0.4, 0.5], to: [0.5, 0.5], d: 0.35 }, { t: "wait", d: 1.6 },
+                        { s: xm, t: "move", from: [0.5, 0.5], to: [0.5, 1.6], d: 0.3 })
+        autoplay.play(st)
+      }
       function setPage(p) { autoplay.stop(); root.page = p; flick.contentY = 0; body.forceActiveFocus() }
 
       focus: true
@@ -135,7 +180,7 @@ Panel {
         case Qt.Key_Left: if (!studio) return; autoplay.stop(); root.stepStudio(-1); break
         case Qt.Key_Right: if (!studio) return; autoplay.stop(); root.stepStudio(1); break
         case Qt.Key_Home: if (!studio) return; autoplay.stop(); root.studioEffect = root.allIds[0]; break
-        case Qt.Key_D: if (!studio) return; autoplay.playing ? autoplay.stop() : body.demo(); break
+        case Qt.Key_D: autoplay.playing ? autoplay.stop() : (studio ? body.demo() : body.hudDemo()); break
         case Qt.Key_S: if (!store.debugHud) return; body.stress(); break
         default: return
         }
@@ -229,7 +274,7 @@ Panel {
           }
           Text {
             width: parent.width
-            text: (store.enabled ? "" : "Effects are off · ") + "Tab moves between controls · 2 Studio · T on/off · Esc close"
+            text: (store.enabled ? "" : "Effects are off · ") + "Tab moves between controls · D demo · 2 Studio · T on/off · Esc close"
             color: root.mutedFg
             font.family: Style.font.family; font.pixelSize: Style.font.caption
             wrapMode: Text.WordWrap
