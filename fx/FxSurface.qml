@@ -30,7 +30,6 @@ Item {
 
   default property alias content: contentLayer.data
   readonly property alias contentItem: contentLayer
-  readonly property alias overLayer: overLayer
   readonly property Item effectItem: fxLoader.item
 
   // ---- state (read by effects; written only here) ---------------------------------------------
@@ -115,7 +114,7 @@ Item {
     if (inside) { scrambleTime = time; activated("click") }
   }
   function resetState() {
-    reveal = 0; hold = 0; holding = false; down = false; inside = false; clicks = []
+    reveal = 0; hold = 0; holding = false; down = false; inside = false; clicks = []; scrambleTime = -9
     velX = 0; velY = 0; speed = 0; fpsNow = 0
     if (fxLoader.item && fxLoader.item.reset) fxLoader.item.reset()
   }
@@ -201,7 +200,15 @@ Item {
       }
     }
 
-    Item { id: overLayer; anchors.fill: parent }
+    Item {
+      id: overLayer
+      anchors.fill: parent
+      Loader {
+        id: overLoader
+        anchors.fill: parent
+        sourceComponent: fxLoader.item ? fxLoader.item.overComponent : null
+      }
+    }
   }
 
   Rectangle {
@@ -218,6 +225,8 @@ Item {
     fxLoader.setSource(Qt.resolvedUrl(file), { surface: surface })
   }
   onEffectChanged: loadEffect()
+  // Tear the effect down first, while the rest of the surface still exists.
+  Component.onDestruction: { overLoader.sourceComponent = null; fxLoader.source = "" }
   onReduceMotionChanged: loadEffect()
   Component.onCompleted: loadEffect()
 

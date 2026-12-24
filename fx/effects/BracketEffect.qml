@@ -52,31 +52,37 @@ FxEffect {
     color: fx.h > 0.002 ? fx.red : fx.fg
   }
 
-  // The inverted label: the control's content, flat-coloured in the background tone, clipped to the fill.
-  Item {
-    parent: fx.s ? fx.s.overLayer : fx
-    x: fx.fillRect.x; y: fx.fillRect.y; width: fx.fillRect.width; height: fx.fillRect.height
-    visible: width > 0 && height > 0
-    clip: true
-    ShaderEffect {
-      x: -parent.x; y: -parent.y
-      width: fx.width; height: fx.height
-      property variant source: ShaderEffectSource {
-        sourceItem: fx.s ? fx.s.contentItem : null
-        hideSource: false
-        live: true
+  // Above the label (instantiated by the surface's over-layer Loader): the inverted label, i.e. the
+  // control's content flat-coloured in the background tone and clipped to the fill; then the click flash.
+  overComponent: Component {
+    Item {
+      Item {
+        x: fx.fillRect.x; y: fx.fillRect.y; width: fx.fillRect.width; height: fx.fillRect.height
+        visible: width > 0 && height > 0
+        clip: true
+        ShaderEffect {
+          x: -parent.x; y: -parent.y
+          width: fx.width; height: fx.height
+          property variant source: invSource
+          property color tint: fx.bg
+          fragmentShader: Qt.resolvedUrl("../shaders/tint.frag.qsb")
+        }
       }
-      property color tint: fx.bg
-      fragmentShader: Qt.resolvedUrl("../shaders/tint.frag.qsb")
+      Rectangle {
+        anchors.fill: parent
+        visible: fx.flash > 0.001
+        color: fx.fg
+        opacity: 0.28 * fx.flash
+      }
     }
   }
 
-  // Click flash over everything.
-  Rectangle {
-    parent: fx.s ? fx.s.overLayer : fx
-    anchors.fill: parent
-    visible: fx.flash > 0.001
-    color: fx.fg
-    opacity: 0.28 * fx.flash
+  // The label as a texture, owned by the effect (never by another layer).
+  ShaderEffectSource {
+    id: invSource
+    width: 0; height: 0
+    sourceItem: fx.s ? fx.s.contentItem : null
+    hideSource: false
+    live: fx.fillRect.width > 0
   }
 }

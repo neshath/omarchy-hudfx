@@ -19,6 +19,10 @@ Item {
   property real halo: 0                     // 0..1 text halo strength
   property color haloColor: "#000000"
 
+  // Optional part drawn above the label. FxSurface instantiates it in its own over-layer Loader, so
+  // every item is owned by its visual parent (cross-parented items can crash Qt Quick at teardown).
+  property Component overComponent: null
+
   property int seenClick: 0
 
   function frame(dt) {}
