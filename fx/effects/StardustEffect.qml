@@ -67,7 +67,8 @@ FxEffect {
     system: trail
     x: (fx.s ? fx.s.cursorX : 0) - 4; y: (fx.s ? fx.s.cursorY : 0) - 4; width: 8; height: 8
     enabled: fx.s ? (fx.s.inside && fx.s.reveal > 0.4 && !fx.reduceMotion) : false
-    emitRate: 6 + (fx.s ? fx.s.speed * 0.05 : 0)
+    emitRate: Math.min(40, 6 + (fx.s ? fx.s.speed * 0.05 : 0))
+    maximumEmitted: 80
     lifeSpan: 900; lifeSpanVariation: 350
     size: 7; sizeVariation: 4; endSize: 2
     velocity: PointDirection { x: fx.s ? -fx.s.velX * 0.08 : 0; xVariation: 15; y: 18; yVariation: 10 }

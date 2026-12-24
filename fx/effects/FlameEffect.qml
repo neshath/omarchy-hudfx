@@ -70,6 +70,7 @@ FxEffect {
     x: 0; y: fx.height * 0.4; width: fx.width; height: fx.height * 0.5
     enabled: !fx.reduceMotion && fx.s && (fx.s.reveal > 0.2 || fx.s.hold > 0)
     emitRate: fx.s ? 9 * fx.s.reveal + 30 * fx.s.hold : 0
+    maximumEmitted: 140
     lifeSpan: 800; lifeSpanVariation: 400
     size: 6; sizeVariation: 3; endSize: 2
     velocity: PointDirection { y: -50; yVariation: 25; xVariation: 12 }
@@ -78,6 +79,7 @@ FxEffect {
     id: burst
     system: embers
     enabled: false
+    maximumEmitted: 140
     lifeSpan: 900; lifeSpanVariation: 350
     size: 6; sizeVariation: 3; endSize: 2
     velocity: AngleDirection { angle: 270; angleVariation: 75; magnitude: 90; magnitudeVariation: 60 }

@@ -56,6 +56,7 @@ Item {
       system: system
       group: kind + (index % 4)
       enabled: false
+      maximumEmitted: 200
       lifeSpan: 1000 * sparks.life * 0.9
       lifeSpanVariation: 1000 * sparks.life * 0.3
       size: kind === "star" ? 12 : kind === "conf" ? 5 : 4

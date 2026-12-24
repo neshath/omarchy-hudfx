@@ -126,6 +126,7 @@ FxEffect {
     width: Math.max(1, fx.spanW); height: 1
     enabled: fx.lvl > 0.02 && fx.spanW > 1
     emitRate: Math.max(1, fx.spanW * (0.1 + 0.22 * (fx.s ? fx.s.reveal : 0) + 1.1 * (fx.s ? fx.s.hold : 0)) * fx.intensity)
+    maximumEmitted: 600
     lifeSpan: 1000 * (fx.height + 8) / 22
     lifeSpanVariation: 300
     size: 4; sizeVariation: 3
@@ -138,6 +139,7 @@ FxEffect {
     system: system
     group: "puff"
     enabled: false
+    maximumEmitted: 150
     lifeSpan: 1100; lifeSpanVariation: 300
     size: 3.5; sizeVariation: 2
     velocity: AngleDirection { angle: 270; angleVariation: 75; magnitude: 80; magnitudeVariation: 50 }

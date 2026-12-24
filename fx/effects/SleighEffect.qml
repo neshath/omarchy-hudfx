@@ -95,6 +95,7 @@ FxEffect {
     x: fx.sxp - 3 * fx.sc; y: fx.syp + 3 * fx.sc; width: 6 * fx.sc; height: 6 * fx.sc
     enabled: fx.lvl > 0.02 && !fx.reduceMotion
     emitRate: 40 + 60 * (fx.s ? fx.s.hold : 0)
+    maximumEmitted: 120
     lifeSpan: 650; lifeSpanVariation: 150
     size: 6 * Math.max(0.8, fx.sc * 0.8); sizeVariation: 3; endSize: 1
     velocity: PointDirection { y: 10; yVariation: 4; xVariation: 4 }

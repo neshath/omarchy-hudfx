@@ -122,21 +122,29 @@ Item {
 
   // ---- clock --------------------------------------------------------------------------------
   property real _acc: 0
+  property real _since: 0
   property real _fpsAcc: 0
   property int _fpsFrames: 0
   property real _px: -1
   property real _py: -1
   property var _holdState: ({ hold: 0, holding: false, done: -9 })
 
+  // The fps cap keeps the remainder (a budget, not a reset), so a 75 Hz display still gets 60 / 30
+  // updates a second instead of every 2nd / 3rd frame. `dt` is the real time since the last update.
   function tick(frameDt) {
-    _acc += frameDt
-    if (_acc < 1 / fps - 0.002) return
-    var dt = Math.min(_acc, 0.05)            // clamp long stalls, as the reference does
-    _acc = 0
+    var step = 1 / fps
+    _acc += frameDt; _since += frameDt
+    if (_acc < step * 0.92) return
+    _acc = Math.min(_acc - step, step)
+    if (_acc < 0) _acc = 0
+    var dt = Math.min(_since, 0.05)          // clamp long stalls, as the reference does
+    _since = 0
     time += dt
 
-    if (_px >= 0) { velX = (cursorX - _px) / dt; velY = (cursorY - _py) / dt; speed = Math.hypot(velX, velY) }
-    _px = cursorX; _py = cursorY
+    // Velocity only from moves inside the control: an enter / leave jump is not motion.
+    if (inside && _px >= 0) { velX = (cursorX - _px) / dt; velY = (cursorY - _py) / dt; speed = Math.min(4000, Math.hypot(velX, velY)) }
+    else if (!inside) { velX *= 0.8; velY *= 0.8; speed *= 0.8 }
+    if (inside) { _px = cursorX; _py = cursorY } else _px = -1
 
     reveal = Ix.easeReveal(reveal, (inside || ambient) ? 1 : 0, dt)
 
@@ -154,7 +162,7 @@ Item {
     if (_fpsAcc >= 0.5) { fpsNow = Math.round(_fpsFrames / _fpsAcc); _fpsAcc = 0; _fpsFrames = 0 }
   }
 
-  onActiveChanged: if (!active) { fpsNow = 0; _fpsAcc = 0; _fpsFrames = 0; _acc = 0; _px = -1 }
+  onActiveChanged: if (!active) { fpsNow = 0; _fpsAcc = 0; _fpsFrames = 0; _acc = 0; _since = 0; _px = -1 }
 
   FrameAnimation {
     running: surface.active
