@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Candy Cane rolls a single peppermint across the control on hold.
+- Bracket's inverted label shows again after the panel is reopened.
+- Phosphor, Ink and Reaction-diffusion keep labels readable over their fills; Ink is marbled.
+- Simpler panel: tabs in the header, a shorter Studio page, rarer settings under More options.
+- D on the HUD page plays a scripted demo of Now Playing and the calendar.
+
 ## 1.0.0 · 2026-12-24
 
 First release.

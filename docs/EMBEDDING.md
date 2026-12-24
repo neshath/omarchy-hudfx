@@ -66,6 +66,16 @@ switches live; copy it too if you want the same behaviour.
 - Shaders are Qt 6 RHI `.frag.qsb`. To change one, edit the `.frag` and run `scripts/compile-shaders.sh`
   (needs `qsb` from qt6-shadertools; end users never need it).
 
+## Optional local recipe: Omarchy's own panels
+
+To try effects on Omarchy's built-in buttons, clone the panel into your own config
+(`omarchy plugin clone omarchy.audio`), copy `fx/` and `ThemePalette.qml` into the clone, and wrap the
+rows you want in an `FxSurface` with `interactive: false`, forwarding the row's existing `MouseArea`
+(`onEntered` → `pointerEnter`, `onPositionChanged` → `pointerMove`, `onExited` → `pointerLeave`,
+`onPressed`/`onReleased` → `pointerPress`/`pointerRelease`). Omarchy puts the clone in the built-in's bar
+slot; `omarchy plugin remove <you>.audio` puts the built-in back. This stays on your machine: don't publish
+a modified copy of Omarchy's panels.
+
 ## Effect ids
 
 Christmas: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust`
