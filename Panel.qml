@@ -87,6 +87,7 @@ Panel {
         case Qt.Key_Space: store.toggle(); break
         case Qt.Key_Left: autoplay.stop(); root.stepStudio(-1); break
         case Qt.Key_Right: autoplay.stop(); root.stepStudio(1); break
+        case Qt.Key_Home: autoplay.stop(); root.studioEffect = root.allIds[0]; break
         case Qt.Key_D: autoplay.playing ? autoplay.stop() : body.demo(); break
         default: return
         }
