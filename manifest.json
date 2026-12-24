@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.neshath.hudfx",
+  "name": "HUD FX",
+  "version": "0.1.0",
+  "author": "neshath",
+  "license": "MIT",
+  "description": "Interaction effects that live inside your buttons: snowfall, string lights, holly, candy cane, a Santa sleigh and 22 more, tinted by your Omarchy theme.",
+  "keepLoaded": true,
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "HUD FX",
+    "description": "Open the HUD FX panel and pick your effects",
+    "category": "Effects",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
