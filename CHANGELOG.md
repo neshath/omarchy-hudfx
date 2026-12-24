@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 · 2026-12-25
 
 - **Twenty new Classic effects replace numbers 30–49** (Bracket through Warp Speed):
   Ripple Tank, Caustics, Spiral Galaxy, Ridgelines, Dot Sphere, Fireworks, Stained Glass, Clockwork, Bubbles,

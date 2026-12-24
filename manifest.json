@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.neshath.hudfx",
   "name": "HUD FX",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "neshath",
   "license": "MIT",
   "description": "Interaction effects that live inside your buttons: 100 effects in seven packs, from snowfall and string lights to a black hole, a laser show and a synthwave grid, tinted by your Omarchy theme.",
