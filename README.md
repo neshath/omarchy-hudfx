@@ -13,9 +13,9 @@ control. Tinted from your Omarchy theme.
 - **Christmas (18):** Snowfall, String Lights, Holly, Candy Cane, Santa Sleigh, Frost, Ornaments, Gift Wrap, Aurora,
   Stardust, Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel, North Star, Winter Knit
 - **Classic (32):** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
-  Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade, Grid Warp,
-  Halftone, Laser Scan, Glitch, Topographic, Cells, Plasma, Radar, Bokeh, Circuit, Oscilloscope, Hex Grid, Warp Speed,
-  Julia Set
+  Flow Field, ASCII Stream, Vine Bloom, Ripple Tank, Caustics, Spiral Galaxy, Ridgelines, Dot Sphere, Fireworks,
+  Stained Glass, Clockwork, Bubbles, Vinyl, Hypno Spiral, Ocean Waves, Mandala, Cymatics, Tile Flip, Oil Slick,
+  Strange Attractor, Sparkler, Jellyfish, Isometric Wave, Julia Set
 - **Cosmos (10):** Black Hole, Nebula, Comets, Constellation, Quasar, Ringed Planet, Supernova, Eclipse, Solar Flare, Asteroid Belt
 - **Neon (10):** Laser Show, Mirror Ball, Dance Floor, Plasma Globe, Hologram, Radial Visualizer, Neon Tube, Neon Snake, Glowsticks, Neon Rain
 - **Kinetic (10):** Pendulum Wave, Bounce, Fountain, Strings, Equalizer, Vortex, Swarm, Orbits, Helix, Spirograph
@@ -73,8 +73,8 @@ HUD FX never edits any other file.
     omarchy-shell hudfx status                     # JSON snapshot
 
 Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe
-cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost
-electric arcade jade gridwarp halftone scanner glitch topo cells plasma radar bokeh circuit scope hexgrid warp julia
+cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine
+ripple caustics galaxy ridgelines dotsphere fireworks stainedglass clockwork bubbles vinyl hypno ocean mandala cymatics tileflip oilslick attractor sparkler jellyfish isowave julia
 blackhole nebula comets constellation quasar ringworld supernova eclipse solarflare asteroids
 laser disco dancefloor plasmaball hologram visualizer neonsign snake glowsticks neonrain
 pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro
