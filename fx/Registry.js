@@ -3,35 +3,35 @@
 // Ported from the kit's reference/effects.json; the order is the panel order within each pack.
 
 var effects = [
-  { id: "snow",       name: "Snowfall",           pack: "christmas", family: "particles",   hold: 1.0 },
-  { id: "lights",     name: "String Lights",      pack: "christmas", family: "vector",      hold: 1.0 },
-  { id: "holly",      name: "Holly",              pack: "christmas", family: "vector",      hold: 1.3 },
-  { id: "candy",      name: "Candy Cane",         pack: "christmas", family: "field",       hold: 1.3 },
-  { id: "sleigh",     name: "Santa Sleigh",       pack: "christmas", family: "vector",      hold: 1.0 },
-  { id: "frost-xmas", name: "Frost",              pack: "christmas", family: "vector",      hold: 1.2 },
-  { id: "orn",        name: "Ornaments",          pack: "christmas", family: "vector",      hold: 1.2 },
-  { id: "gift",       name: "Gift Wrap",          pack: "christmas", family: "vector",      hold: 1.3 },
-  { id: "aurora",     name: "Aurora",             pack: "christmas", family: "field",       hold: 1.0 },
-  { id: "stardust",   name: "Stardust",           pack: "christmas", family: "field",       hold: 1.0 },
+  { id: "snow",       name: "Snowfall",           pack: "christmas", family: "particles",   hold: 1.0, glyphs: "❄*·+", file: "SnowEffect.qml" },
+  { id: "lights",     name: "String Lights",      pack: "christmas", family: "vector",      hold: 1.0, glyphs: "✦✧·*" },
+  { id: "holly",      name: "Holly",              pack: "christmas", family: "vector",      hold: 1.3, glyphs: "❄*·+" },
+  { id: "candy",      name: "Candy Cane",         pack: "christmas", family: "field",       hold: 1.3, glyphs: "❄*·+", file: "CandyEffect.qml" },
+  { id: "sleigh",     name: "Santa Sleigh",       pack: "christmas", family: "vector",      hold: 1.0, glyphs: "✦*·+" },
+  { id: "frost-xmas", name: "Frost",              pack: "christmas", family: "vector",      hold: 1.2, glyphs: "✳✴❄·*" },
+  { id: "orn",        name: "Ornaments",          pack: "christmas", family: "vector",      hold: 1.2, glyphs: "○●·*" },
+  { id: "gift",       name: "Gift Wrap",          pack: "christmas", family: "vector",      hold: 1.3, glyphs: "✦+·*" },
+  { id: "aurora",     name: "Aurora",             pack: "christmas", family: "field",       hold: 1.0, glyphs: "~≈·*" },
+  { id: "stardust",   name: "Stardust",           pack: "christmas", family: "field",       hold: 1.0, glyphs: "✦✧·+" },
 
-  { id: "dither",     name: "Flow Dither",        pack: "classic",   family: "field",       hold: 1.0 },
-  { id: "ink",        name: "Ink Bleed",          pack: "classic",   family: "simulation",  hold: 1.0 },
-  { id: "rd",         name: "Reaction–Diffusion", pack: "classic",   family: "simulation",  hold: 1.1 },
-  { id: "wave",       name: "Liquid",             pack: "classic",   family: "simulation",  hold: 1.0 },
-  { id: "thermal",    name: "Thermal",            pack: "classic",   family: "field",       hold: 1.2 },
-  { id: "melt",       name: "Pixel-Sort Melt",    pack: "classic",   family: "content",     hold: 1.0 },
-  { id: "phosphor",   name: "Phosphor",           pack: "classic",   family: "field",       hold: 1.0 },
-  { id: "led",        name: "LED Matrix",         pack: "classic",   family: "field",       hold: 1.0 },
-  { id: "flow",       name: "Flow Field",         pack: "classic",   family: "particles",   hold: 1.0 },
-  { id: "ascii",      name: "ASCII Stream",       pack: "classic",   family: "field",       hold: 1.0 },
-  { id: "vine",       name: "Vine Bloom",         pack: "classic",   family: "vector",      hold: 1.3 },
-  { id: "bracket",    name: "Bracket",            pack: "classic",   family: "qml",         hold: 1.0 },
-  { id: "flame",      name: "Flame",              pack: "classic",   family: "simulation",  hold: 1.2 },
-  { id: "matrix",     name: "Matrix Rain",        pack: "classic",   family: "field",       hold: 1.2 },
-  { id: "frost",      name: "Frost",              pack: "classic",   family: "vector",      hold: 1.3 },
-  { id: "electric",   name: "Electric",           pack: "classic",   family: "vector",      hold: 1.2 },
-  { id: "arcade",     name: "Arcade",             pack: "classic",   family: "vector",      hold: 1.3 },
-  { id: "jade",       name: "Crystal Jade",       pack: "classic",   family: "field",       hold: 1.25 }
+  { id: "dither",     name: "Flow Dither",        pack: "classic",   family: "field",       hold: 1.0, glyphs: "░▒▓█▚▞" },
+  { id: "ink",        name: "Ink Bleed",          pack: "classic",   family: "simulation",  hold: 1.0, glyphs: "·∴∵:" },
+  { id: "rd",         name: "Reaction–Diffusion", pack: "classic",   family: "simulation",  hold: 1.1, glyphs: "·∘○◌●◍" },
+  { id: "wave",       name: "Liquid",             pack: "classic",   family: "simulation",  hold: 1.0, glyphs: "~≈∿∽" },
+  { id: "thermal",    name: "Thermal",            pack: "classic",   family: "field",       hold: 1.2, glyphs: "°·∘•" },
+  { id: "melt",       name: "Pixel-Sort Melt",    pack: "classic",   family: "content",     hold: 1.0, glyphs: "▏▎▍▌▋▊" },
+  { id: "phosphor",   name: "Phosphor",           pack: "classic",   family: "field",       hold: 1.0, glyphs: "01#$%&" },
+  { id: "led",        name: "LED Matrix",         pack: "classic",   family: "field",       hold: 1.0, glyphs: "·•●○◦" },
+  { id: "flow",       name: "Flow Field",         pack: "classic",   family: "particles",   hold: 1.0, glyphs: "·∙∘°⁘" },
+  { id: "ascii",      name: "ASCII Stream",       pack: "classic",   family: "field",       hold: 1.0, glyphs: ".:-=+*#%@" },
+  { id: "vine",       name: "Vine Bloom",         pack: "classic",   family: "vector",      hold: 1.3, glyphs: "❀✿·~" },
+  { id: "bracket",    name: "Bracket",            pack: "classic",   family: "qml",         hold: 1.0, glyphs: "<>/\\_|=-", file: "BracketEffect.qml" },
+  { id: "flame",      name: "Flame",              pack: "classic",   family: "simulation",  hold: 1.2, glyphs: "▲△▴▵^" },
+  { id: "matrix",     name: "Matrix Rain",        pack: "classic",   family: "field",       hold: 1.2, glyphs: "01<>/=+*" },
+  { id: "frost",      name: "Frost",              pack: "classic",   family: "vector",      hold: 1.3, glyphs: "✳✴❄·*" },
+  { id: "electric",   name: "Electric",           pack: "classic",   family: "vector",      hold: 1.2, glyphs: "ϟ⌁≈~/\\" },
+  { id: "arcade",     name: "Arcade",             pack: "classic",   family: "vector",      hold: 1.3, glyphs: "▀▄█▌▐" },
+  { id: "jade",       name: "Crystal Jade",       pack: "classic",   family: "field",       hold: 1.25, glyphs: "◆◇◈⬖⬗" }
 ]
 
 var packs = ["christmas", "classic", "seasonal"]
@@ -43,6 +43,15 @@ function byId(id) {
 }
 
 function has(id) { return byId(id) !== null }
+
+// Effects not ported yet render with a plain accent reveal, so every id always shows something.
+function fileFor(id) {
+  var e = byId(id)
+  return "effects/" + (e && e.file ? e.file : "PlaceholderEffect.qml")
+}
+function glyphsFor(id) { var e = byId(id); return e && e.glyphs ? e.glyphs : "*·+" }
+function holdFor(id) { var e = byId(id); return e ? e.hold : 1.0 }
+function nameFor(id) { var e = byId(id); return e ? e.name : id }
 
 // "seasonal" resolves to christmas in December, classic otherwise.
 function resolvePack(pack, date) {
