@@ -111,31 +111,61 @@ vec3 pal5(float t) {
     if (t < 4.0) return mix(d, e, t - 3.0);
     return mix(e, a, t - 4.0);
 }
+// lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
+float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
+float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
+float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
+vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// 3x5 bitmap font: bits row-major from the top-left (bit 14) to the bottom-right (bit 0)
+const float LET[16] = float[](11245.0, 14627.0, 27502.0, 31143.0, 31140.0, 23533.0, 29847.0, 18727.0, 24557.0, 27501.0, 11114.0, 27556.0, 27565.0, 14478.0, 29842.0, 23407.0);   // ACDEFHILMNOPRSTU
+const float DIG[10] = float[](31599.0, 11415.0, 25255.0, 25230.0, 23497.0, 31118.0, 14831.0, 29330.0, 31727.0, 31694.0);
+const float G_K = 23861.0, G_G = 14699.0, G_Y = 23186.0, G_B = 27566.0, G_W = 23549.0, G_O = 31599.0, G_A = 11245.0;
+float gly(float bits, vec2 px) {
+    if (px.x < 0.0 || px.y < 0.0 || px.x > 2.0 || px.y > 4.0) return 0.0;
+    return mod(floor(bits / exp2((4.0 - px.y) * 3.0 + (2.0 - px.x))), 2.0);
+}
+// glyph `bits` drawn in a cell: fp = px offset inside the cell, o = glyph origin, s = size of one glyph pixel
+float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - o) / s)); }
+float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
+float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
-// Laser Scan: a red laser line sweeps up and down the revealed area, lighting a dot grid as it passes;
-// a click fires a horizontal scan out from the click; hold fills ruled lines left to right.
+// Laser Scan: a red laser line with a white-hot core sweeps up and down the revealed area, lighting a ruled
+// grid and dot matrix as it passes and leaving a fading afterglow; a click fires a horizontal scan out
+// from the click; hold fills ruled lines left to right.
 vec4 effect(vec2 q) {
     vec4 col = vec4(0.0);
     float lv = lvl(q);
     float ph = uClock * 2.6;
     float ly = (0.5 + 0.5 * sin(ph)) * uSize.y;
-    float dir = cos(ph) >= 0.0 ? 1.0 : -1.0;            // moving down (+) or up (-)
-    float behind = (ly - q.y) * dir;                       // > 0 behind the line
-    float line = exp(-abs(q.y - ly) / 0.9);
-    float trail = behind > 0.0 ? exp(-behind / 9.0) : 0.0;
-    vec3 laser = mix(cRed.rgb, vec3(1.0, 0.4, 0.4), 0.3);
-    col = add(col, laser, (line * 1.2 + trail * 0.25) * lv);
+    float dir = cos(ph) >= 0.0 ? 1.0 : -1.0;
+    float behind = (ly - q.y) * dir;
+    float dy = abs(q.y - ly);
+    float trail = behind > 0.0 ? exp(-behind / 10.0) : 0.0;
+    vec3 laser = mix(cRed.rgb, vec3(1.0, 0.35, 0.35), 0.3);
+    col = over(col, mix(cBg.rgb, laser, 0.08), 0.6 * lv);
+    float gl = 1.0 - smoothstep(0.0, 0.8, abs(fract(q.x / 12.0 + 0.5) - 0.5) * 12.0);
+    float gh = 1.0 - smoothstep(0.0, 0.8, abs(fract(q.y / 6.0 + 0.5) - 0.5) * 6.0);
+    col = add(col, laser, max(gl, gh) * (0.05 + 0.35 * trail) * lv);
     vec2 g = abs(fract(q / 6.0 + 0.5) - 0.5) * 6.0;
     float pt = 1.0 - smoothstep(0.3, 1.1, length(g));
-    col = add(col, laser, pt * (0.3 + 1.1 * trail) * lv);
-    col = over(col, laser * 0.25, 0.18 * lv);
-    // click: horizontal scan from the click point
+    col = add(col, laser, pt * (0.15 + 1.2 * trail) * lv);
+    col = add(col, laser, (exp(-dy / 5.0) * 0.45 + trail * 0.22) * lv);
+    col = add(col, laser, exp(-dy / 1.1) * 1.1 * lv);
+    col = add(col, vec3(1.0, 0.92, 0.9), exp(-dy / 0.45) * 0.9 * lv);
     for (int i = 0; i < 3; i++) {
         vec4 k = i == 0 ? uK0 : (i == 1 ? uK1 : uK2);
         if (k.w > 0.5 && k.z < 0.7) {
             float reach = k.z * 420.0;
             float on = (1.0 - smoothstep(reach - 2.0, reach, abs(q.x - k.x))) * exp(-abs(q.y - k.y) / 1.0);
             col = add(col, vec3(1.0, 0.6, 0.6), on * (1.0 - k.z / 0.7) * 1.5);
+            col = add(col, laser, (1.0 - smoothstep(reach - 2.0, reach, abs(q.x - k.x))) * exp(-abs(q.y - k.y) / 6.0) * (1.0 - k.z / 0.7) * 0.4);
         }
     }
     float hc = hcov(q);
@@ -146,5 +176,13 @@ vec4 effect(vec2 q) {
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

@@ -4,7 +4,7 @@
 float surf(float x) {
     float H = uSize.y, W = uSize.x;
     float surge = uDone < 1.0 ? sin(uDone * 9.0) * exp(-uDone * 3.0) * 0.12 : 0.0;
-    float lvlY = H * (1.0 - clamp(0.2 * uP + 0.72 * uHold + surge, 0.0, 0.95));
+    float lvlY = H * (1.0 - clamp(0.36 * uP + 0.58 * uHold + surge, 0.0, 0.95));
     float a = 0.8 + 2.2 * clamp(uSpeed / 1500.0, 0.0, 1.0) * uInside;
     float y = lvlY + sin(x * 0.07 - uClock * 3.0) * a + sin(x * 0.15 + uClock * 2.2) * a * 0.4;
     y += (x - W * 0.5) * clamp(uVel.x / 6000.0, -0.08, 0.08) * uInside;
@@ -18,7 +18,13 @@ vec4 effect(vec2 q) {
     float ys = surf(q.x);
     float slope = surf(q.x + 1.0) - ys;
     float below = (q.y - ys) / sqrt(1.0 + slope * slope);
-    if (below < -1.5) return col;
+    if (below < -1.5) {
+        float gx = q.x / uSize.x;
+        float streak = exp(-pow((gx - 0.16) / 0.05, 2.0)) + 0.5 * exp(-pow((gx - 0.24) / 0.015, 2.0));
+        col = add(col, vec3(1.0), streak * 0.06 * uP);
+        col = add(col, mix(cAcc.rgb, cCyn.rgb, 0.35), exp(below / 4.0) * 0.28);
+        return col;
+    }
     float depth = clamp((q.y - ys) / H, 0.0, 1.0);
     vec3 lightC = mix(cAcc.rgb, cCyn.rgb, 0.35), deep = mix(cAcc.rgb, cBlu.rgb, 0.5) * 0.35;
     vec3 c = mix(lightC * 0.75, deep, smoothstep(0.0, 0.8, depth));

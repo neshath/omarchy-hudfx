@@ -14,8 +14,11 @@ vec4 effect(vec2 q) {
     float beam = exp(-behind * 30.0);
     float rings_ = 1.0 - smoothstep(0.3, 1.0, abs(fract(r / 14.0 + 0.5) - 0.5) * 14.0);
     col = over(col, cBg.rgb * 0.5 + ph * 0.06, 0.5 * lv);
-    col = add(col, ph, (wake * 0.65 + beam * 1.2) * lv);
-    col = add(col, ph, rings_ * 0.32 * lv);
+    col = add(col, ph, (wake * 0.9 + beam * 1.5) * lv);
+    col = add(col, ph, rings_ * 0.38 * lv);
+    float cross_ = (1.0 - smoothstep(0.2, 0.9, abs(d.x))) + (1.0 - smoothstep(0.2, 0.9, abs(d.y)));
+    col = add(col, ph, min(cross_, 1.0) * 0.22 * lv);
+    col = add(col, ph, exp(-r / 3.0) * 0.8 * lv);
     // blips: random points that glow as the beam passes
     vec2 cid = floor(q / 16.0);
     vec2 bp = (cid + 0.2 + 0.6 * vec2(hash2(cid + uSeed), hash2(cid + 4.0))) * 16.0;

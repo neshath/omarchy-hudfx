@@ -22,8 +22,8 @@ vec4 effect(vec2 q) {
     vec3 L = lightAt(q);
     float sp = specOf(n, L, 220.0);
     float fres = 1.0 - n.z;
-    vec3 c = vec3(0.012, 0.01, 0.018) + mix(cMag.rgb, cBlu.rgb, 0.4) * fres * 0.35;
-    c += vec3(1.0) * sp * 1.1 + vec3(0.8, 0.85, 1.0) * specOf(n, L, 12.0) * 0.06;
+    vec3 c = vec3(0.012, 0.01, 0.018) + mix(cMag.rgb, cBlu.rgb, 0.4) * fres * 0.6 + mix(cAcc.rgb, cBlu.rgb, 0.5) * 0.025;
+    c += vec3(1.0) * sp * 1.1 + vec3(0.8, 0.85, 1.0) * specOf(n, L, 12.0) * 0.14 + vec3(1.0) * specOf(n, L, 60.0) * 0.25;
     float crack = 1.0 - smoothstep(0.0, 1.3, edge);
     float hc = hcov(q);
     c = mix(c, vec3(0.0), crack * 0.7);

@@ -25,10 +25,10 @@ vec4 effect(vec2 q) {
     vec3 c = mix(glazeA, glazeB, hc) * (0.82 + 0.25 * th);
     c *= 1.0 - cr * 0.45;
     vec2 fc = focus();
-    vec2 w = q - (fc + vec2(-H * 0.3, -H * 0.15));
-    float win = fill(sdRound(w, vec2(H * 0.22, H * 0.14), H * 0.05)) * 0.0 + exp(-pow(max(sdRound(w, vec2(H * 0.22, H * 0.12), H * 0.05), 0.0) / 2.0, 2.0));
+    vec2 w = q - (fc + vec2(-H * 0.3, -H * 0.15)) + vec2(th - 0.5, vnoise(q * 0.09) - 0.5) * H * 0.12;
+    float win = fill(sdRound(w, vec2(H * 0.22, H * 0.14), H * 0.05)) * 0.0 + exp(-pow(max(sdRound(w, vec2(H * 0.2, H * 0.11), H * 0.08), 0.0) / 3.5, 2.0));
     float mull = 1.0 - (1.0 - smoothstep(0.4, 1.0, abs(w.x))) * step(abs(w.y), H * 0.12);
-    c += vec3(1.0) * win * mull * 0.55 * (0.4 + 0.6 * uInside);
+    c += vec3(1.0) * win * mull * 0.3 * (0.4 + 0.6 * uInside);
     vec2 dd = q - fc;
     c += vec3(1.0) * exp(-dot(dd, dd) / (H * H * 2.0)) * 0.12;
     col = over(col, c, lv * 0.97);

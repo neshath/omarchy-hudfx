@@ -26,8 +26,8 @@ vec4 effect(vec2 q) {
     float hy = smoothstep(0.0, 0.35, peb(q + vec2(0.0, 1.0)).y) - hgt;
     vec3 n = normalize(vec3(-hx * 1.2, -hy * 1.2, 1.0));
     vec3 L = lightAt(q);
-    vec3 c = vec3(0.06, 0.055, 0.052) * (0.7 + 0.5 * hgt);
-    c += vec3(0.9, 0.85, 0.8) * specOf(n, L, 10.0) * 0.22;
+    vec3 c = vec3(0.085, 0.078, 0.072) * (0.7 + 0.5 * hgt);
+    c += vec3(0.9, 0.85, 0.8) * specOf(n, L, 10.0) * 0.3 + vec3(1.0) * specOf(n, L, 45.0) * 0.12;
     c *= 0.85 + 0.3 * smoothstep(1.5, 0.0, length(q - focus()) / uSize.y);
     vec2 cc = uSize * 0.5, p = q - cc;
     float ins = min(5.0, uSize.y * 0.18);

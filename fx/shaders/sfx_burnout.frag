@@ -112,12 +112,29 @@ vec3 pal5(float t) {
     return mix(e, a, t - 4.0);
 }
 // lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
-vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
 float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
 float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
 float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
 vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// 3x5 bitmap font: bits row-major from the top-left (bit 14) to the bottom-right (bit 0)
+const float LET[16] = float[](11245.0, 14627.0, 27502.0, 31143.0, 31140.0, 23533.0, 29847.0, 18727.0, 24557.0, 27501.0, 11114.0, 27556.0, 27565.0, 14478.0, 29842.0, 23407.0);   // ACDEFHILMNOPRSTU
+const float DIG[10] = float[](31599.0, 11415.0, 25255.0, 25230.0, 23497.0, 31118.0, 14831.0, 29330.0, 31727.0, 31694.0);
+const float G_K = 23861.0, G_G = 14699.0, G_Y = 23186.0, G_B = 27566.0, G_W = 23549.0, G_O = 31599.0, G_A = 11245.0;
+float gly(float bits, vec2 px) {
+    if (px.x < 0.0 || px.y < 0.0 || px.x > 2.0 || px.y > 4.0) return 0.0;
+    return mod(floor(bits / exp2((4.0 - px.y) * 3.0 + (2.0 - px.x))), 2.0);
+}
+// glyph `bits` drawn in a cell: fp = px offset inside the cell, o = glyph origin, s = size of one glyph pixel
+float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - o) / s)); }
+float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
+float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
 // Burnout: holding spins up the rear tyres. Twin rubber streaks with tread texture lay down on the
 // asphalt left to right while lit tyre smoke billows off them and drifts back; the completed hold
@@ -133,7 +150,9 @@ vec4 effect(vec2 q) {
     if (lv < 0.002) return col;
     float H = uSize.y, W = uSize.x;
     float grain = hash2(floor(q)) * 0.05 + vnoise(q * 0.3) * 0.04;
-    col = over(col, vec3(0.13 + grain), lv * 0.85);
+    vec2 fc0 = focus();
+    float pool = exp(-dot(q - fc0, q - fc0) / (H * H * 2.5));
+    col = over(col, vec3(0.16 + grain) + mix(cOra.rgb, cAcc.rgb, 0.3) * pool * 0.08, lv * 0.9);
     float hc = hcov(q);
     float xs = uHold * W;
     float w = max(3.0, H * 0.13);
@@ -151,9 +170,9 @@ vec4 effect(vec2 q) {
         float arc = smoothstep(-0.3, 0.6, sin(atan(q.y - dc.y, q.x - dc.x) * 1.0 + float(d) * 2.0));
         col = over(col, vec3(0.0), ring * arc * 0.38 * (0.6 + 0.4 * tread) * lv);
     }
-    float src = (uHold > 0.01 ? 1.0 : 0.0) + doneFlash(1.6);
+    col = add(col, mix(cRed.rgb, cOra.rgb, 0.35), exp(-pow((q.x - xs) / (H * 0.9), 2.0)) * uHolding * 0.35 * lv);
     float behind = max(xs - q.x, 0.0);
-    float sm = exp(-behind / (W * 0.4)) * smoothstep(xs + 14.0, xs - 4.0, q.x) * uHold;
+    float sm = exp(-behind / (W * 0.4)) * smoothstep(xs + 14.0, xs - 4.0, q.x) * uHold + 0.22 * uP;
     vec2 fc = focus();
     sm += exp(-dot(q - fc, q - fc) / (H * H * 0.5)) * clamp(uSpeed / 1500.0, 0.0, 0.6) * uInside;
     sm += doneFlash(1.6) * exp(-pow((q.x - W) / (W * 0.45), 2.0)) * 1.2;
@@ -161,13 +180,22 @@ vec4 effect(vec2 q) {
     if (dens > 0.002) {
         vec2 Ld = normalize(fc - q + vec2(0.001));
         float lit = 0.7 + 0.6 * (smokeD(q) - smokeD(q + Ld * 3.0)) * 8.0;
-        vec3 sc = mix(vec3(0.62, 0.62, 0.66), cFg.rgb, 0.15) * clamp(lit, 0.45, 1.2);
-        col = over(col, sc, dens * 0.78 * lv);
+        vec3 sc = mix(vec3(0.74, 0.74, 0.78), cFg.rgb, 0.15) * clamp(lit, 0.5, 1.3);
+        sc += mix(cOra.rgb, cRed.rgb, 0.4) * exp(-pow((q.x - xs) / (H * 1.2), 2.0)) * uHolding * 0.25;
+        col = over(col, sc, dens * 0.88 * lv);
     }
     return col;
 }
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

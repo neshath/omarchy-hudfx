@@ -112,7 +112,12 @@ vec3 pal5(float t) {
     return mix(e, a, t - 4.0);
 }
 // lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
-vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
 float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
 float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
 float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
@@ -138,9 +143,12 @@ vec3 env(vec3 r) {
     float t = r.y + 0.3;
     vec3 sky = mix(vec3(0.82, 0.86, 0.92), vec3(0.3, 0.33, 0.4), smoothstep(-0.9, -0.05, t));
     vec3 flo = mix(vec3(0.3, 0.31, 0.34), vec3(0.42, 0.43, 0.47), smoothstep(0.7, 0.05, t));
-    vec3 c = t < 0.0 ? sky : flo;
-    c += vec3(1.0) * exp(-t * t / 0.0006) * 0.9;
-    c += vec3(1.0) * step(t, 0.0) * (exp(-pow((r.x - 0.38) / 0.07, 6.0)) + exp(-pow((r.x + 0.5) / 0.05, 6.0)) * 0.8);
+    sky = mix(sky, sky * mix(vec3(1.0), cBlu.rgb * 1.4, 0.2), smoothstep(-0.9, 0.0, t));
+    flo = mix(flo, flo * mix(vec3(1.0), cOra.rgb * 1.3, 0.15), 0.6);
+    vec3 c = mix(sky, flo, smoothstep(-0.025, 0.025, t));
+    c += vec3(1.0) * exp(-t * t / 0.0012) * 0.55;
+    float box = exp(-pow((r.x - 0.38) / 0.09, 4.0)) + exp(-pow((r.x + 0.5) / 0.06, 4.0)) * 0.7;
+    c += vec3(1.0) * smoothstep(0.03, -0.05, t) * box * 0.85;
     return c;
 }
 float hgt(vec2 q) {
@@ -157,17 +165,26 @@ vec4 effect(vec2 q) {
     if (lv < 0.002) return col;
     float h = hgt(q);
     vec2 g = vec2(hgt(q + vec2(1.0, 0.0)) - h, hgt(q + vec2(0.0, 1.0)) - h) * uSize.y;
-    vec3 n = normalize(vec3(-g * 0.55, 1.0));
+    vec3 n = normalize(vec3(-g * 0.42 / (1.0 + length(g) * 0.35), 1.0));
     vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
     vec3 c = env(vec3(r.x, r.y - (q.y / uSize.y - 0.5) * 0.6, r.z));
     float hc = hcov(q);
     c = mix(c, c * mix(cAcc.rgb, vec3(1.0), 0.3) * 1.3, 0.12 + 0.7 * hc);
-    c *= 0.7 + 0.3 * n.z;
+    c *= 0.78 + 0.22 * n.z;
+    c = 1.0 - exp(-c * 1.25);   // soft shoulder: highlights roll off instead of clipping to white
     col = over(col, c, lv * 0.97);
     return col;
 }
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

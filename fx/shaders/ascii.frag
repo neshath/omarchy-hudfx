@@ -89,8 +89,15 @@ void main() {
         if (k > 0.2 && mode < 2) { a = max(a, k); mode = 5; }
     }
     vec4 col = vec4(0.0);
-    if (mode == 2) { fragColor = vec4(cAcc.rgb, 1.0) * qt_Opacity; return; }
-    if (mode == 3) { fragColor = vec4(cRed.rgb, 1.0) * qt_Opacity; return; }
+    if (mode == 2 || mode == 3) {
+        // the filled state keeps a faint, slowly drifting glyph texture and a lit-from-above gradient
+        vec3 base = mode == 2 ? cAcc.rgb : cRed.rgb;
+        float gr = hash2(cell + floor(T * 3.0 + hash2(cell) * 3.0) * 3.7);
+        float gt = texture(atlas, vec2(((1.0 + floor(gr * 11.0)) * 7.0 + l.x) / 84.0, l.y / 12.0)).a;
+        vec3 fc = base * (1.06 - 0.14 * q.y / size.y) * (1.0 - 0.13 * gt);
+        fragColor = vec4(fc, 1.0) * qt_Opacity;
+        return;
+    }
     if (a < 0.06) { fragColor = col; return; }
     float r = hash2(cell + floor(T * 24.0) * 7.13);
     float gi = mode == 5 ? 1.0 + floor(r * 11.0) : min(11.0, 1.0 + floor(a * 11.0));

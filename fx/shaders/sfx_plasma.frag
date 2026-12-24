@@ -111,6 +111,30 @@ vec3 pal5(float t) {
     if (t < 4.0) return mix(d, e, t - 3.0);
     return mix(e, a, t - 4.0);
 }
+// lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
+float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
+float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
+float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
+vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// 3x5 bitmap font: bits row-major from the top-left (bit 14) to the bottom-right (bit 0)
+const float LET[16] = float[](11245.0, 14627.0, 27502.0, 31143.0, 31140.0, 23533.0, 29847.0, 18727.0, 24557.0, 27501.0, 11114.0, 27556.0, 27565.0, 14478.0, 29842.0, 23407.0);   // ACDEFHILMNOPRSTU
+const float DIG[10] = float[](31599.0, 11415.0, 25255.0, 25230.0, 23497.0, 31118.0, 14831.0, 29330.0, 31727.0, 31694.0);
+const float G_K = 23861.0, G_G = 14699.0, G_Y = 23186.0, G_B = 27566.0, G_W = 23549.0, G_O = 31599.0, G_A = 11245.0;
+float gly(float bits, vec2 px) {
+    if (px.x < 0.0 || px.y < 0.0 || px.x > 2.0 || px.y > 4.0) return 0.0;
+    return mod(floor(bits / exp2((4.0 - px.y) * 3.0 + (2.0 - px.x))), 2.0);
+}
+// glyph `bits` drawn in a cell: fp = px offset inside the cell, o = glyph origin, s = size of one glyph pixel
+float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - o) / s)); }
+float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
+float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
 // Plasma: interfering sine fields in theme colours, centred on the pointer; hold turns it up to a
 // saturated boil left to right; a click sends a bright ring through it.
@@ -132,5 +156,13 @@ vec4 effect(vec2 q) {
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

@@ -29,10 +29,10 @@ vec4 effect(vec2 q) {
     float k = clamp(floor(ts / dur), 0.0, flips);
     float t = ts >= flips * dur || ts < 0.0 ? 0.0 : fract(ts / dur);
     float oldC = charAt(i, set + k), newC = charAt(i, set + k + 1.0);
-    if (ts >= flips * dur) { oldC = charAt(i, set + flips); newC = oldC; }
+    if (ts >= flips * dur || ts < 0.0) { oldC = 0.0; newC = 0.0; }   // settled cards rest blank so the label reads
     float acc = max(holdOf(uHold, cc.x, uSize.x, 0.5, 0.02), step(uDone, 1.5) * (1.0 - uHolding));
-    vec3 cardC = mix(vec3(0.17, 0.17, 0.19), mix(cAcc.rgb, vec3(0.1), 0.3), acc);
-    vec3 inkC = mix(vec3(0.93, 0.92, 0.88), vec3(1.0), acc);
+    vec3 cardC = mix(vec3(0.13, 0.13, 0.15), mix(cAcc.rgb, vec3(0.1), 0.3), acc);
+    vec3 inkC = mix(vec3(0.72, 0.71, 0.68), vec3(0.95), acc);
     float gs = max(2.0, floor(ch * 0.7 / 5.0));
     vec2 go = vec2(-1.5 * gs, -2.5 * gs);
     bool top = p.y < 0.0;

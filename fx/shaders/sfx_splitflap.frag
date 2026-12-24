@@ -112,7 +112,12 @@ vec3 pal5(float t) {
     return mix(e, a, t - 4.0);
 }
 // lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
-vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
 float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
 float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
 float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
@@ -162,10 +167,10 @@ vec4 effect(vec2 q) {
     float k = clamp(floor(ts / dur), 0.0, flips);
     float t = ts >= flips * dur || ts < 0.0 ? 0.0 : fract(ts / dur);
     float oldC = charAt(i, set + k), newC = charAt(i, set + k + 1.0);
-    if (ts >= flips * dur) { oldC = charAt(i, set + flips); newC = oldC; }
+    if (ts >= flips * dur || ts < 0.0) { oldC = 0.0; newC = 0.0; }   // settled cards rest blank so the label reads
     float acc = max(holdOf(uHold, cc.x, uSize.x, 0.5, 0.02), step(uDone, 1.5) * (1.0 - uHolding));
-    vec3 cardC = mix(vec3(0.17, 0.17, 0.19), mix(cAcc.rgb, vec3(0.1), 0.3), acc);
-    vec3 inkC = mix(vec3(0.93, 0.92, 0.88), vec3(1.0), acc);
+    vec3 cardC = mix(vec3(0.13, 0.13, 0.15), mix(cAcc.rgb, vec3(0.1), 0.3), acc);
+    vec3 inkC = mix(vec3(0.72, 0.71, 0.68), vec3(0.95), acc);
     float gs = max(2.0, floor(ch * 0.7 / 5.0));
     vec2 go = vec2(-1.5 * gs, -2.5 * gs);
     bool top = p.y < 0.0;
@@ -186,5 +191,13 @@ vec4 effect(vec2 q) {
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

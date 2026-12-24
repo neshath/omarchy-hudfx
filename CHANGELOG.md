@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **A finishing pass on all 72 shader effects:** dithered gradients (no banding), a soft 1 px edge instead
+  of a hard clip and a faint glass bevel. When the pointer is outside, the key light now drifts slowly,
+  so metals, glass and leather keep catching light.
+- **Reworked:** Warp Speed (three star layers, white-hot heads, core glow), Laser Scan (white-hot core,
+  bloom, lit grid), Glitch (RGB-split tears, datamosh blocks, rolling tear bar), Shockwave (brighter
+  lattice, idle ripple), Liquid (fuller pour, glass streak, meniscus glow), Beam (interior wash, lit dots),
+  Burnout (visible smoke, brake glow), Livery (two-tone split, pinline, race-number roundel on tiles),
+  Liquid Chrome (no clipping, smooth horizon), Obsidian, Leather, Radar, Ceramic, Ferrofluid.
+- Split-Flap cards come to rest blank, so the control's own label stays readable.
+- ASCII's filled state keeps a faint glyph texture; Bracket's fill is lit from above.
+
 ## 1.1.0 · 2026-12-24
 
 - **100 effects in seven packs.** Five new packs of ten, each effect lit, layered or physically animated:

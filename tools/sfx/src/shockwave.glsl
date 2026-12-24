@@ -15,6 +15,9 @@ vec2 disp(vec2 q, float s) {
         float r = length(dk);
         o -= dk / max(r, 1.0) * 7.0 * s * exp(-pow((r - kk.z * 160.0) / 9.0, 2.0)) * (1.0 - kk.z);
     }
+    float it = fract(uClock * 0.42);
+    float ir = length(d);
+    o -= d / max(ir, 1.0) * 3.5 * s * exp(-pow((ir - it * uSize.x * 0.7) / 10.0, 2.0)) * (1.0 - it) * uP;
     if (uDone < 1.4) {
         float r = length(d);
         o -= d / max(r, 1.0) * 10.0 * s * exp(-pow((r - uDone * uSize.x * 0.9) / 14.0, 2.0)) * (1.0 - uDone / 1.4);
@@ -29,9 +32,11 @@ vec4 effect(vec2 q) {
     vec2 o = disp(q, 1.0);
     float r = lattice(q + o * 1.0), g = lattice(q + o * 1.18), b = lattice(q + o * 1.36);
     float energy = clamp(length(o) / 6.0, 0.0, 1.0);
-    vec3 base = mix(cFg.rgb * 0.45, cAcc.rgb, energy);
-    vec3 c = vec3(r, g, b) * (0.5 + 0.9 * energy) * mix(vec3(1.0), base * 1.6, 0.6);
+    vec3 base = mix(cFg.rgb * 0.7, cAcc.rgb * 1.3, energy);
+    vec3 c = vec3(r, g, b) * (0.7 + 1.1 * energy) * mix(vec3(1.0), base * 1.4, 0.65);
+    col = over(col, mix(cBg.rgb, cAcc.rgb, 0.06), 0.45 * lv);
     col = add(col, c, lv);
-    col = add(col, cAcc.rgb, energy * energy * 0.25 * lv);
+    col = add(col, mix(cAcc.rgb, vec3(1.0), 0.3), energy * energy * 0.5 * lv);
+    col = add(col, cAcc.rgb, exp(-length(q - focus()) / (uSize.y * 0.6)) * 0.12 * uInside * lv);
     return col;
 }

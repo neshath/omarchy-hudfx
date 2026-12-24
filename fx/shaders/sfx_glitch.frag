@@ -111,32 +111,67 @@ vec3 pal5(float t) {
     if (t < 4.0) return mix(d, e, t - 3.0);
     return mix(e, a, t - 4.0);
 }
+// lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
+float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
+float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
+float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
+vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// 3x5 bitmap font: bits row-major from the top-left (bit 14) to the bottom-right (bit 0)
+const float LET[16] = float[](11245.0, 14627.0, 27502.0, 31143.0, 31140.0, 23533.0, 29847.0, 18727.0, 24557.0, 27501.0, 11114.0, 27556.0, 27565.0, 14478.0, 29842.0, 23407.0);   // ACDEFHILMNOPRSTU
+const float DIG[10] = float[](31599.0, 11415.0, 25255.0, 25230.0, 23497.0, 31118.0, 14831.0, 29330.0, 31727.0, 31694.0);
+const float G_K = 23861.0, G_G = 14699.0, G_Y = 23186.0, G_B = 27566.0, G_W = 23549.0, G_O = 31599.0, G_A = 11245.0;
+float gly(float bits, vec2 px) {
+    if (px.x < 0.0 || px.y < 0.0 || px.x > 2.0 || px.y > 4.0) return 0.0;
+    return mod(floor(bits / exp2((4.0 - px.y) * 3.0 + (2.0 - px.x))), 2.0);
+}
+// glyph `bits` drawn in a cell: fp = px offset inside the cell, o = glyph origin, s = size of one glyph pixel
+float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - o) / s)); }
+float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
+float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
-// Glitch: torn horizontal slices of cyan and magenta jitter around the pointer, more as it moves fast;
-// a click bursts across the whole control; hold corrupts it left to right.
+// Glitch: the revealed area turns into a corrupted signal. Torn horizontal slices of cyan and magenta
+// jitter with RGB-split edges, datamosh blocks flicker and a tear bar rolls down; more of it near the
+// pointer and when it moves fast. A click bursts across the whole control; hold corrupts it left to right.
 vec4 effect(vec2 q) {
     vec4 col = vec4(0.0);
     float lv = lvl(q);
+    float burst = clickFlash(0.35);
+    float a = max(lv, burst);
+    if (a < 0.002 && uHold < 0.002) return col;
     float tt = floor(uClock * 14.0);
+    col = over(col, mix(cBg.rgb, cBlu.rgb, 0.12), 0.55 * a);
+    vec2 bk = floor(q / vec2(14.0, 4.0));
+    float bh0 = hash2(bk + tt * 0.13);
+    if (bh0 > 0.86) col = over(col, mix(cCyn.rgb, cMag.rgb, step(0.93, bh0)) * 0.45, 0.6 * a);
     float bh = 2.0 + 5.0 * hash1(floor(q.y / 3.0) + tt * 0.37);
     float band = floor(q.y / bh);
-    float burst = clickFlash(0.35);
     float near = 1.0 - smoothstep(0.0, uSize.y * 2.0, abs(q.x - focus().x));
-    float rate = clamp(0.4 + near * 0.35 + uSpeed * 0.0006 + burst + uHold * 0.5, 0.0, 0.95);
+    float rate = clamp(0.55 + near * 0.3 + uSpeed * 0.0006 + burst + uHold * 0.4, 0.0, 0.97);
     float h = hash1(band * 1.31 + tt);
     if (h < rate) {
         float off = (hash1(band + tt * 2.1) - 0.5) * 30.0 * (0.5 + burst);
-        float x0 = hash1(band * 3.7 + tt) * uSize.x, len = 10.0 + 60.0 * hash1(band * 5.1 + tt);
+        float x0 = hash1(band * 3.7 + tt) * uSize.x, len = 12.0 + 70.0 * hash1(band * 5.1 + tt);
         float sx = q.x - off;
         float seg = step(x0, sx) * step(sx, x0 + len);
-        float segC = step(x0 + 2.0, sx) * step(sx, x0 + len + 2.0);
-        float a = max(lv, burst);
-        col = over(col, cMag.rgb, segC * 0.8 * a);
+        float segM = step(x0 + 2.5, sx) * step(sx, x0 + len + 2.5);
+        float segW = step(x0 - 2.0, sx) * step(sx, x0 + len - 2.0);
+        col = over(col, cMag.rgb, segM * 0.85 * a);
         col = over(col, cCyn.rgb, seg * 0.85 * a);
+        col = add(col, vec3(1.0), seg * segW * step(0.7, hash1(band * 7.3 + tt)) * 0.35 * a);
     }
-    float noise = step(0.985 - 0.05 * burst, hash2(floor(q / 2.0) + tt));
-    col = add(col, vec3(1.0), noise * max(lv, burst) * 0.7);
-    col = over(col, cBg.rgb, 0.25 * lv * step(0.5, fract(q.y / 2.0)));   // scanlines
+    float ty = fract(uClock * 0.6) * (uSize.y + 12.0) - 6.0;
+    float tear = exp(-pow((q.y - ty) / 1.6, 2.0));
+    col = add(col, mix(cCyn.rgb, vec3(1.0), 0.5), tear * 0.5 * a);
+    float noise = step(0.982 - 0.05 * burst, hash2(floor(q / 2.0) + tt));
+    col = add(col, vec3(1.0), noise * a * 0.7);
+    col = over(col, cBg.rgb, 0.22 * a * step(0.5, fract(q.y / 2.0)));
     float hc = hcov(q);
     float blk = hash2(floor(q / vec2(8.0, 4.0)) + floor(uClock * 8.0));
     col = over(col, mix(cMag.rgb, cCyn.rgb, step(0.5, blk)) * (0.4 + 0.6 * blk), hc * 0.85);
@@ -145,5 +180,13 @@ vec4 effect(vec2 q) {
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

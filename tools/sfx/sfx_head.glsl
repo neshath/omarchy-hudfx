@@ -62,7 +62,12 @@ vec3 pal5(float t) {
     return mix(e, a, t - 4.0);
 }
 // lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
-vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
 float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
 float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
 float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }

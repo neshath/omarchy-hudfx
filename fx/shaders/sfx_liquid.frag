@@ -112,7 +112,12 @@ vec3 pal5(float t) {
     return mix(e, a, t - 4.0);
 }
 // lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
-vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
 float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
 float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
 float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
@@ -137,7 +142,7 @@ float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 float surf(float x) {
     float H = uSize.y, W = uSize.x;
     float surge = uDone < 1.0 ? sin(uDone * 9.0) * exp(-uDone * 3.0) * 0.12 : 0.0;
-    float lvlY = H * (1.0 - clamp(0.2 * uP + 0.72 * uHold + surge, 0.0, 0.95));
+    float lvlY = H * (1.0 - clamp(0.36 * uP + 0.58 * uHold + surge, 0.0, 0.95));
     float a = 0.8 + 2.2 * clamp(uSpeed / 1500.0, 0.0, 1.0) * uInside;
     float y = lvlY + sin(x * 0.07 - uClock * 3.0) * a + sin(x * 0.15 + uClock * 2.2) * a * 0.4;
     y += (x - W * 0.5) * clamp(uVel.x / 6000.0, -0.08, 0.08) * uInside;
@@ -151,7 +156,13 @@ vec4 effect(vec2 q) {
     float ys = surf(q.x);
     float slope = surf(q.x + 1.0) - ys;
     float below = (q.y - ys) / sqrt(1.0 + slope * slope);
-    if (below < -1.5) return col;
+    if (below < -1.5) {
+        float gx = q.x / uSize.x;
+        float streak = exp(-pow((gx - 0.16) / 0.05, 2.0)) + 0.5 * exp(-pow((gx - 0.24) / 0.015, 2.0));
+        col = add(col, vec3(1.0), streak * 0.06 * uP);
+        col = add(col, mix(cAcc.rgb, cCyn.rgb, 0.35), exp(below / 4.0) * 0.28);
+        return col;
+    }
     float depth = clamp((q.y - ys) / H, 0.0, 1.0);
     vec3 lightC = mix(cAcc.rgb, cCyn.rgb, 0.35), deep = mix(cAcc.rgb, cBlu.rgb, 0.5) * 0.35;
     vec3 c = mix(lightC * 0.75, deep, smoothstep(0.0, 0.8, depth));
@@ -177,5 +188,13 @@ vec4 effect(vec2 q) {
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

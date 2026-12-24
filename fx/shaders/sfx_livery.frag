@@ -112,12 +112,29 @@ vec3 pal5(float t) {
     return mix(e, a, t - 4.0);
 }
 // lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
-vec3 lightAt(vec2 q) { return normalize(vec3((focus() - q) / max(uSize.y, 1.0), 0.85)); }
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
 float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
 float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
 float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
 vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
 float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// 3x5 bitmap font: bits row-major from the top-left (bit 14) to the bottom-right (bit 0)
+const float LET[16] = float[](11245.0, 14627.0, 27502.0, 31143.0, 31140.0, 23533.0, 29847.0, 18727.0, 24557.0, 27501.0, 11114.0, 27556.0, 27565.0, 14478.0, 29842.0, 23407.0);   // ACDEFHILMNOPRSTU
+const float DIG[10] = float[](31599.0, 11415.0, 25255.0, 25230.0, 23497.0, 31118.0, 14831.0, 29330.0, 31727.0, 31694.0);
+const float G_K = 23861.0, G_G = 14699.0, G_Y = 23186.0, G_B = 27566.0, G_W = 23549.0, G_O = 31599.0, G_A = 11245.0;
+float gly(float bits, vec2 px) {
+    if (px.x < 0.0 || px.y < 0.0 || px.x > 2.0 || px.y > 4.0) return 0.0;
+    return mod(floor(bits / exp2((4.0 - px.y) * 3.0 + (2.0 - px.x))), 2.0);
+}
+// glyph `bits` drawn in a cell: fp = px offset inside the cell, o = glyph origin, s = size of one glyph pixel
+float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - o) / s)); }
+float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
+float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
 // Livery: glossy race paint in the theme accent. A horizon reflection and a softbox slide across the clear
 // coat with the pointer and metallic flake glitters under it. Holding sprays on twin white stripes and
@@ -134,13 +151,27 @@ vec4 effect(vec2 q) {
     float spray = hc * step(0.25, hash2(floor(q * 0.9) + floor(uClock * 20.0)) + hc * 0.8);
     float st = band(q.y, H * 0.1, H * 0.27) + band(q.y, H * 0.73, H * 0.9);
     float pin = band(q.y, H * 0.31, H * 0.31 + 1.2) + band(q.y, H * 0.69 - 1.2, H * 0.69);
+    float W = uSize.x;
+    float sk = q.x + (H - q.y) * 0.9 - W * 0.64;
+    float side = aastep(0.0, sk);
+    paint = mix(paint, vec3(0.035, 0.035, 0.045) + mix(cAcc.rgb, vec3(0.3), 0.6) * 0.05 * (1.0 - q.y / H), side);
+    paint = mix(paint, mix(cRed.rgb, vec3(1.0), 0.1), 1.0 - smoothstep(0.6, 1.4, abs(sk - 2.5)));
+    vec2 rc = vec2(W - H * 0.85, H * 0.5);
+    float rr = H * 0.34;
+    float rd = length(q - rc);
+    float big = step(44.0, H);   // the race-number roundel only on tiles, never under a button label
+    paint = mix(paint, vec3(0.94), (1.0 - smoothstep(rr - 0.7, rr + 0.7, rd)) * big);
+    vec2 gs = vec2(max(1.0, floor(rr * 0.22)));
+    vec2 go = rc - vec2(gs.x * 3.5, gs.y * 2.5);
+    float num = max(glyIn(q, DIG[0], go, gs), glyIn(q, DIG[5], go + vec2(gs.x * 4.0, 0.0), gs));
+    paint = mix(paint, vec3(0.05), num * (1.0 - smoothstep(rr - 1.5, rr, rd)) * big);
     vec3 c = mix(paint, vec3(0.93), st * min(spray, 1.0));
     c = mix(c, mix(cRed.rgb, vec3(1.0), 0.15), pin * min(spray, 1.0));
     float hy = H * 0.45 + (fc.y - H * 0.5) * 0.4 + sin(q.x * 0.02 + uClock * 0.3) * 1.2;
     float sky = smoothstep(hy + 1.0, hy - H * 0.35, q.y);
-    c += vec3(0.75, 0.82, 1.0) * sky * 0.14;
+    c += vec3(0.75, 0.82, 1.0) * sky * 0.2;
     c += vec3(1.0) * (1.0 - smoothstep(0.0, 1.4, abs(q.y - hy))) * 0.22;
-    c += vec3(1.0) * exp(-pow((q.x - fc.x) / (H * 0.55), 2.0)) * 0.16 * smoothstep(H, 0.0, q.y);
+    c += vec3(1.0) * exp(-pow((q.x - fc.x) / (H * 0.55), 2.0)) * 0.24 * smoothstep(H, 0.0, q.y);
     float hh = hash2(floor(q) + uSeed);
     float flake = step(0.93, hh) * pow(max(0.0, sin(hh * 60.0 + fc.x * 0.06 + fc.y * 0.09)), 10.0);
     c += mix(vec3(1.0), cAcc.rgb, 0.3) * flake * 0.9;
@@ -151,5 +182,13 @@ vec4 effect(vec2 q) {
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }

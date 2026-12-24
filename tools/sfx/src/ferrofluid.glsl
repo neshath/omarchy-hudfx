@@ -5,7 +5,7 @@ float F(vec2 q) {
     vec2 c = focus();
     vec2 d = q - c;
     float r = length(d), a = atan(d.y, d.x);
-    float R0 = min(uSize.y * 0.4, 26.0) * clamp(uP * 1.3 + uHold, 0.0, 1.0);
+    float R0 = min(uSize.y * 0.44, 34.0) * clamp(uP * 1.3 + uHold, 0.0, 1.0);
     float snap = uDone < 1.2 ? sin(uDone * 14.0) * exp(-uDone * 3.5) * 0.6 : 0.0;
     float sh = 0.1 + 1.25 * uHold + snap;
     float n = 11.0;

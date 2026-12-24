@@ -48,8 +48,15 @@ FxEffect {
 
   Rectangle {
     x: fx.fillRect.x; y: fx.fillRect.y; width: fx.fillRect.width; height: fx.fillRect.height
+    id: fillR
     visible: width > 0 && height > 0
-    color: fx.h > 0.002 ? fx.red : fx.fg
+    readonly property color base: fx.h > 0.002 ? fx.red : fx.fg
+    // lit from above: a slightly brighter top fading to a slightly deeper floor, plus a 1 px top rim
+    gradient: Gradient {
+      GradientStop { position: 0.0; color: Qt.lighter(fillR.base, 1.08) }
+      GradientStop { position: 1.0; color: Qt.darker(fillR.base, 1.12) }
+    }
+    Rectangle { width: parent.width; height: 1; color: Qt.lighter(fillR.base, 1.25) }
   }
 
   // Above the label (instantiated by the surface's over-layer Loader): the inverted label, i.e. the

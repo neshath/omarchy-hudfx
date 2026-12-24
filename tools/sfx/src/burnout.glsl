@@ -12,7 +12,9 @@ vec4 effect(vec2 q) {
     if (lv < 0.002) return col;
     float H = uSize.y, W = uSize.x;
     float grain = hash2(floor(q)) * 0.05 + vnoise(q * 0.3) * 0.04;
-    col = over(col, vec3(0.13 + grain), lv * 0.85);
+    vec2 fc0 = focus();
+    float pool = exp(-dot(q - fc0, q - fc0) / (H * H * 2.5));
+    col = over(col, vec3(0.16 + grain) + mix(cOra.rgb, cAcc.rgb, 0.3) * pool * 0.08, lv * 0.9);
     float hc = hcov(q);
     float xs = uHold * W;
     float w = max(3.0, H * 0.13);
@@ -30,9 +32,9 @@ vec4 effect(vec2 q) {
         float arc = smoothstep(-0.3, 0.6, sin(atan(q.y - dc.y, q.x - dc.x) * 1.0 + float(d) * 2.0));
         col = over(col, vec3(0.0), ring * arc * 0.38 * (0.6 + 0.4 * tread) * lv);
     }
-    float src = (uHold > 0.01 ? 1.0 : 0.0) + doneFlash(1.6);
+    col = add(col, mix(cRed.rgb, cOra.rgb, 0.35), exp(-pow((q.x - xs) / (H * 0.9), 2.0)) * uHolding * 0.35 * lv);
     float behind = max(xs - q.x, 0.0);
-    float sm = exp(-behind / (W * 0.4)) * smoothstep(xs + 14.0, xs - 4.0, q.x) * uHold;
+    float sm = exp(-behind / (W * 0.4)) * smoothstep(xs + 14.0, xs - 4.0, q.x) * uHold + 0.22 * uP;
     vec2 fc = focus();
     sm += exp(-dot(q - fc, q - fc) / (H * H * 0.5)) * clamp(uSpeed / 1500.0, 0.0, 0.6) * uInside;
     sm += doneFlash(1.6) * exp(-pow((q.x - W) / (W * 0.45), 2.0)) * 1.2;
@@ -40,8 +42,9 @@ vec4 effect(vec2 q) {
     if (dens > 0.002) {
         vec2 Ld = normalize(fc - q + vec2(0.001));
         float lit = 0.7 + 0.6 * (smokeD(q) - smokeD(q + Ld * 3.0)) * 8.0;
-        vec3 sc = mix(vec3(0.62, 0.62, 0.66), cFg.rgb, 0.15) * clamp(lit, 0.45, 1.2);
-        col = over(col, sc, dens * 0.78 * lv);
+        vec3 sc = mix(vec3(0.74, 0.74, 0.78), cFg.rgb, 0.15) * clamp(lit, 0.5, 1.3);
+        sc += mix(cOra.rgb, cRed.rgb, 0.4) * exp(-pow((q.x - xs) / (H * 1.2), 2.0)) * uHolding * 0.25;
+        col = over(col, sc, dens * 0.88 * lv);
     }
     return col;
 }

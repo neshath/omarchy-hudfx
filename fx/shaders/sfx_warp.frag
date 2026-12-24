@@ -111,9 +111,34 @@ vec3 pal5(float t) {
     if (t < 4.0) return mix(d, e, t - 3.0);
     return mix(e, a, t - 4.0);
 }
+// lighting for height-field materials: light from the pointer (or the entry point), viewer straight on
+// key light: follows the pointer inside; outside it drifts slowly over the control so materials keep catching light
+vec2 lightPos() {
+    vec2 drift = vec2(uSize.x * (0.5 + 0.42 * cos(uClock * 0.33 + uSeed)), uSize.y * (0.15 + 0.35 * sin(uClock * 0.47)));
+    return mix(drift, uCursor, clamp(uInside, 0.0, 1.0));
+}
+vec3 lightAt(vec2 q) { return normalize(vec3((lightPos() - q) / max(uSize.y, 1.0), 0.85)); }
+float specOf(vec3 n, vec3 l, float pw) { return pow(max(dot(n, normalize(l + vec3(0.0, 0.0, 1.0))), 0.0), pw); }
+float grainOf(vec2 q) { return hash2(floor(q) + fract(uClock * 7.0) * 61.0) - 0.5; }
+float sdRound(vec2 p, vec2 b, float r) { return sdBox(p, b - r) - r; }
+vec3 iri(float t) { return 0.5 + 0.5 * cos(6.2832 * (t + vec3(0.0, 0.33, 0.67))); }
+float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// 3x5 bitmap font: bits row-major from the top-left (bit 14) to the bottom-right (bit 0)
+const float LET[16] = float[](11245.0, 14627.0, 27502.0, 31143.0, 31140.0, 23533.0, 29847.0, 18727.0, 24557.0, 27501.0, 11114.0, 27556.0, 27565.0, 14478.0, 29842.0, 23407.0);   // ACDEFHILMNOPRSTU
+const float DIG[10] = float[](31599.0, 11415.0, 25255.0, 25230.0, 23497.0, 31118.0, 14831.0, 29330.0, 31727.0, 31694.0);
+const float G_K = 23861.0, G_G = 14699.0, G_Y = 23186.0, G_B = 27566.0, G_W = 23549.0, G_O = 31599.0, G_A = 11245.0;
+float gly(float bits, vec2 px) {
+    if (px.x < 0.0 || px.y < 0.0 || px.x > 2.0 || px.y > 4.0) return 0.0;
+    return mod(floor(bits / exp2((4.0 - px.y) * 3.0 + (2.0 - px.x))), 2.0);
+}
+// glyph `bits` drawn in a cell: fp = px offset inside the cell, o = glyph origin, s = size of one glyph pixel
+float glyIn(vec2 fp, float bits, vec2 o, vec2 s) { return gly(bits, floor((fp - o) / s)); }
+float letterOf(float h) { return LET[int(clamp(floor(h * 16.0), 0.0, 15.0))]; }
+float digitOf(float d) { return DIG[int(clamp(d, 0.0, 9.0))]; }
 // ---- effect ----
-// Warp Speed: stars stream out of the pointer like a jump to light speed; hold stretches them into
-// long streaks; finishing the hold or a click flashes the jump.
+// Warp Speed: stars stream out of the pointer like a jump to light speed, white-hot at the head and
+// trailing cyan into magenta, around a soft core glow; hold stretches them into long streaks and
+// finishing the hold or a click flashes the jump.
 vec4 effect(vec2 q) {
     vec4 col = vec4(0.0);
     float lv = lvl(q);
@@ -122,28 +147,41 @@ vec4 effect(vec2 q) {
     vec2 d = q - c;
     float r = length(d);
     float ang = atan(d.y, d.x);
-    float N = 70.0;
-    float bin = floor((ang + 3.1416) / 6.2832 * N);
     float maxR = length(uSize);
     float spd = 0.35 + 1.6 * uHold;
-    for (int L = 0; L < 2; L++) {
+    col = over(col, mix(cBg.rgb, cBlu.rgb, 0.18) * 0.7, 0.55 * lv);
+    col = add(col, mix(cBlu.rgb, cMag.rgb, 0.3), 0.22 * lv * smoothstep(uSize.y * 0.4, maxR * 0.7, r));
+    for (int L = 0; L < 3; L++) {
         float fl = float(L);
-        float b = bin + fl * 0.5;
-        float h = hash1(b * 1.37 + fl * 9.1 + uSeed);
-        float pos = fract(h + uClock * spd * (0.6 + 0.6 * hash1(b + fl)));
+        float N = 60.0 + 40.0 * fl;
+        float bin = floor((ang + 3.1416) / 6.2832 * N);
+        float h = hash1(bin * 1.37 + fl * 9.1 + uSeed);
+        if (h < 0.25) continue;
+        float pos = fract(h * 7.0 + uClock * spd * (0.5 + 0.7 * hash1(bin + fl * 3.0)));
         float sr = pos * pos * maxR;
-        float len = 2.0 + sr * (0.08 + 0.6 * uHold);
+        float len = 2.0 + sr * (0.1 + 0.7 * uHold);
         float ca = (bin + 0.5) / N * 6.2832 - 3.1416;
         float perp = abs(sin(ang - ca)) * r;
-        float on = step(sr - len, r) * step(r, sr) * (1.0 - smoothstep(0.3, 1.0, perp));
-        col = add(col, mix(vec3(1.0), cCyn.rgb, h * 0.6), on * lv * (0.4 + pos));
+        float w = 0.45 + 0.5 * pos;
+        float along = clamp((sr - r) / len, 0.0, 1.0);
+        float on = step(sr - len, r) * step(r, sr) * (1.0 - smoothstep(w * 0.4, w, perp));
+        vec3 sc = mix(vec3(1.0), mix(cCyn.rgb, cMag.rgb, along), smoothstep(0.0, 0.35, along));
+        col = add(col, sc, on * lv * (0.35 + 1.1 * pos) * (1.0 - along * 0.7));
     }
+    col = add(col, mix(cCyn.rgb, vec3(1.0), 0.6), lv * exp(-r / (uSize.y * 0.35)) * (0.25 + 0.5 * uHold));
     col = add(col, mix(cCyn.rgb, vec3(1.0), 0.5), 0.6 * max(clickFlash(0.3), doneFlash(0.45)));
-    col = add(col, cBlu.rgb, 0.25 * lv * exp(-r / uSize.y));
     return col;
 }
 
 void main() {
     vec2 q = qt_TexCoord0 * uSize;
-    fragColor = effect(q) * qt_Opacity * min(1.0, uInt);
+    vec4 c = effect(q);
+    // finishing: soft 1 px edge instead of a hard clip, a faint glass bevel (lit top rim, shaded floor)
+    // and ordered dither so smooth gradients don't band
+    float e = min(min(q.x, uSize.x - q.x), min(q.y, uSize.y - q.y));
+    c *= smoothstep(0.0, 1.0, e + 0.25);
+    c.rgb *= 1.0 - 0.12 * smoothstep(uSize.y * 0.55, uSize.y, q.y);
+    c.rgb += vec3(0.09) * exp(-q.y / 1.2) * c.a;
+    c.rgb += (bayer8(floor(q)) - 0.5) / 160.0 * c.a;
+    fragColor = max(c, 0.0) * qt_Opacity * min(1.0, uInt);
 }
