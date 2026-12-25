@@ -37,7 +37,7 @@ Item {
 
   function status() {
     var s = store.values()
-    s.version = "1.4.0"
+    s.version = "1.4.1"
     s.activePack = store.activePack
     s.theme = themePal.themeName
     s.effects = Registry.idsInPack(store.pack).length

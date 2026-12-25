@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 — 2026-12-25
 
 - **Effect cards play all the time.** No more blank cards: every card in the Christmas and Classic tabs
   previews its effect (30 fps; the hovered one at full rate, cards scrolled out of view paused).
