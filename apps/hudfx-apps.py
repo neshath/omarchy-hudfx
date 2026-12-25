@@ -5,8 +5,8 @@ Spawned by AppButtons.qml (one per shell). Finds the outlined button under the p
 window it is over and reports it on stdout, so the shell can fill that box with the active effect from a
 click-through overlay:
 
-  B x y w h r   the pointer is inside an outlined box; inner rect (inside the outline) and corner radius,
-                logical px, global layout coordinates
+  B x y w h r l the pointer is inside an outlined box; inner rect (inside the outline) and corner radius,
+                logical px, global layout coordinates; l = 1 when the inside of the box is light
   N             the pointer is in no outlined box
   M x y         pointer position while a box is shown
   D / U         left button pressed / released
@@ -534,7 +534,17 @@ def detect(x, y, win):
     iy = gy0 + (t + th) / s
     iw = (r - l + 1 - 2 * th) / s
     ih = (bt - t + 1 - 2 * th) / s
-    return ix, iy, iw, ih, max(0.0, (rad - th) / s)
+    # light or dark inside? (an effect's added light vanishes on a light button, so it is drawn as ink)
+    W, px = img[0], img[2]
+    lum, n = 0.0, 0
+    for k in range(1, 9):
+        xx = l + th + 2 + rad // 2 + (r - l - 2 * th - 4 - rad) * k // 9
+        for yy in (t + th + 2, bt - th - 2):
+            i = (yy * W + xx) * 3
+            lum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]
+            n += 1
+    light = 1 if n and lum / n > 150 else 0
+    return ix, iy, iw, ih, max(0.0, (rad - th) / s), light
 
 
 # ---- main loop --------------------------------------------------------------------------------
@@ -652,7 +662,7 @@ def main():
                     box = detect(x, y, c)
                     if box is not None and inside(box, x, y):
                         shown = box
-                        emit("B %.1f %.1f %.1f %.1f %.1f" % box)
+                        emit("B %.1f %.1f %.1f %.1f %.1f %d" % box)
                         emit("M %d %d" % (x, y))
         if moved and shown is not None:
             emit("M %d %d" % (x, y))

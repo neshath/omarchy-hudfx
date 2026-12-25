@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **App buttons on light buttons:** the effect's added light vanished on light buttons (white snow on a white
+  button). The helper now reports when a box is light inside, and the effect is then drawn as a deeper ink of
+  its own colours over a transparent backdrop (`overlay_app.frag`), so every effect shows on light and dark
+  buttons alike.
+
 ## 1.3.0 — 2026-12-25
 
 - **App buttons** (on by default): the button effect now also plays on outlined buttons inside app windows

@@ -31,6 +31,7 @@ Item {
   property real rw: 60
   property real rh: 24
   property real rr: 0
+  property bool light: false                // the box is light inside: draw the effect as ink, not light
   property real curX: -1
   property real curY: -1
   property int generation: 0
@@ -48,7 +49,7 @@ Item {
     case "B":
       if (p.length < 6) return
       fadeTimer.stop()
-      rx = Number(p[1]); ry = Number(p[2]); rw = Math.max(6, Number(p[3])); rh = Math.max(6, Number(p[4])); rr = Number(p[5])
+      rx = Number(p[1]); ry = Number(p[2]); rw = Math.max(6, Number(p[3])); rh = Math.max(6, Number(p[4])); rr = Number(p[5]); light = p[6] === "1"
       boxed = true
       generation++
       boxEntered(curX >= 0 ? curX : rx + rw / 2, curY >= 0 ? curY : ry + rh / 2)
@@ -133,7 +134,8 @@ Item {
         layer.effect: ShaderEffect {
           property real keep: 0.18
           property real gain: 0.95
-          fragmentShader: Qt.resolvedUrl("../fx/shaders/overlay_add.frag.qsb")
+          property real ink: root.light ? 1 : 0
+          fragmentShader: Qt.resolvedUrl("../fx/shaders/overlay_app.frag.qsb")
         }
 
         FxSurface {
