@@ -16,6 +16,10 @@ outlined buttons in Omarchy's own panels and popups, and inside your apps' windo
 - **Classic (18):** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
   Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade
 
+Every colour comes from your Omarchy theme and changes the moment you switch themes:
+
+![The same cards on Tokyo Night, Gruvbox, Everforest, Rosé Pine and Catppuccin](docs/screens/themes.png)
+
 ## Install / remove
 
     omarchy plugin add https://github.com/neshath/omarchy-hudfx.git --enable
@@ -27,6 +31,8 @@ Then add the HUD FX widget to your bar from the shell's widget settings.
 
 Click the HUD FX icon in the bar to open the panel. It has three tabs:
 
+![The Christmas, Classic and Tune tabs](docs/screens/panel-tabs.png)
+
 - **Christmas** and **Classic:** every effect of the pack as a card, each playing its effect. Press a card
   for a click, hold it to watch it fill. Click a card to use that effect everywhere; the one in use has
   a ✓.
@@ -34,6 +40,8 @@ Click the HUD FX icon in the bar to open the panel. It has three tabs:
   effects play (shell panels, app windows), reduce motion and frame rate.
 
 The power switch in the header turns effects on or off.
+
+<img src="docs/screens/panel-hover.gif" alt="Hovering cards in the HUD FX panel" width="360">
 
 **Keyboard:** Tab / Shift+Tab reach every card and control (focus shows the effect), Return or Space picks,
 holding Space holds. `1`–`3` switch tab, `T` turns effects on or off, Esc closes.
@@ -62,6 +70,10 @@ With App buttons on, the same effect plays on outlined buttons inside app window
 window, a web page in Chromium, a dialog. Hover one and the effect fills the box exactly inside its outline,
 following its corner rounding (square, rounded and pill buttons), with the HUD corner brackets; press it
 and it reacts.
+
+![String Lights, Matrix Rain and Aurora on dark buttons; Snowfall, Candy Cane and Flame on light ones](docs/screens/app-buttons.png)
+
+On light buttons the effect is drawn as ink instead of light, keeping its true colours.
 
 - Only boxes drawn with an outline. Filled buttons, text, switches and checkboxes keep the app's own look.
 - Terminals and fullscreen windows are left alone, and so is everything while an Omarchy panel is open.
@@ -123,7 +135,8 @@ o.bind("SUPER + ALT + SHIFT + H", "HUD FX on/off", hl.dsp.exec_cmd("omarchy-shel
 
 ## Performance
 
-Idle surfaces run at 0 fps, and effects are unloaded while the panel is hidden. Three effects revealed
+Idle surfaces run at 0 fps, and effects are unloaded while the panel is hidden. While the panel is open,
+its preview cards run at 30 fps (the hovered one at full rate) and cards scrolled out of view pause. Three effects revealed
 plus a hold hold 60 fps in a VirGL VM. Set 30 fps or reduce motion for older GPUs. The App buttons helper
 uses under 1% CPU while idle and about 2% while the pointer is on a button.
 
