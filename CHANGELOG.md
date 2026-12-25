@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Effects trimmed to Christmas and the original reference set (36).** Christmas keeps all 18; Classic is back
+  to the 18 effects from the reference video: Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal,
+  Pixel-Sort Melt, Phosphor, LED Matrix, Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost,
+  Electric, Arcade, Crystal Jade (the last six restored from 1.1.0). The Cosmos, Neon, Kinetic, Flux and Motion
+  packs and Classic 30–50 are removed for now; their shader sources are kept in `tools/sfx/later` to come back
+  later. Saved settings that name a removed pack fall back to Classic, and a removed effect falls back to the
+  pack's default mix.
 - **System buttons** (on by default): the button effect now also plays on the outlined buttons in the Omarchy
   shell's own panels and popups (for example Network's DNS buttons), with the HUD corner brackets drawn just
   inside each button. The effect is placed inside each button in-process, at its exact size and corner

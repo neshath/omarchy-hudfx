@@ -9,19 +9,12 @@ Omarchy's own bar panels and popups.
 
 ## Effects
 
-100 effects in seven packs:
+36 effects in two packs:
 
 - **Christmas (18):** Snowfall, String Lights, Holly, Candy Cane, Santa Sleigh, Frost, Ornaments, Gift Wrap, Aurora,
   Stardust, Hearth Glow, Icicles, Gingerbread, Snow Globe, Cocoa Steam, Tinsel, North Star, Winter Knit
-- **Classic (32):** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
-  Flow Field, ASCII Stream, Vine Bloom, Ripple Tank, Caustics, Spiral Galaxy, Ridgelines, Dot Sphere, Fireworks,
-  Stained Glass, Clockwork, Bubbles, Vinyl, Hypno Spiral, Ocean Waves, Mandala, Cymatics, Tile Flip, Oil Slick,
-  Strange Attractor, Sparkler, Jellyfish, Isometric Wave, Julia Set
-- **Cosmos (10):** Black Hole, Nebula, Comets, Constellation, Quasar, Ringed Planet, Supernova, Eclipse, Solar Flare, Asteroid Belt
-- **Neon (10):** Laser Show, Mirror Ball, Dance Floor, Plasma Globe, Hologram, Radial Visualizer, Neon Tube, Neon Snake, Glowsticks, Neon Rain
-- **Kinetic (10):** Pendulum Wave, Bounce, Fountain, Strings, Equalizer, Vortex, Swarm, Orbits, Helix, Spirograph
-- **Flux (10):** Synthwave, Pulsar, Field Lines, Kaleidoscope, Moiré, Truchet, Fireflies, Lissajous, Prism, Ink Swirl
-- **Motion (10):** Shockwave, Ribbons, Ferrofluid, Lava Lamp, Dot Field, Murmuration, Tunnel, Liquid, Split-Flap, Shatter
+- **Classic (18):** Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal, Pixel-Sort Melt, Phosphor, LED Matrix,
+  Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost, Electric, Arcade, Crystal Jade
 
 ## Install / remove
 
@@ -37,7 +30,7 @@ Click the HUD FX icon in the bar to open the panel. It has two pages:
 - **HUD:** a Now Playing card (works with any MPRIS player: Spotify, mpv, browsers…) with seek, previous,
   play / pause and next, and a calendar with ISO week numbers and ‹ › month navigation. Every part is
   an effect surface: hover it, click it, or hold the hold-to-act ones.
-- **Studio:** a gallery of all 100 effects on a sample button, row and tile (← → to browse, PgUp / PgDn to jump
+- **Studio:** a gallery of all 36 effects on a sample button, row and tile (← → to browse, PgUp / PgDn to jump
   between packs, D for a short demo, **Use everywhere** to apply one), and the settings: pack, mode (a different effect per control
   kind, or one everywhere), the effect for buttons / rows / tiles / art, intensity, frame rate and
   reduce motion.
@@ -67,7 +60,7 @@ Switch it off in the panel (Studio › **SYSTEM BUTTONS**) or with `omarchy-shel
 
 Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults come back. Keys:
 - `enabled`
-- `pack`: `christmas` | `classic` | `cosmos` | `neon` | `kinetic` | `flux` | `motion` | `seasonal`
+- `pack`: `christmas` | `classic` | `seasonal`
   (seasonal is Christmas in December, Classic otherwise)
 - `mode`: `mix` | `single`
 - `effect`, `mix`
@@ -82,9 +75,9 @@ HUD FX never edits any other file.
 
     omarchy-shell hudfx toggle                     # effects on / off
     omarchy-shell hudfx open | close               # the panel
-    omarchy-shell hudfx setPack <christmas|classic|cosmos|neon|kinetic|flux|motion|seasonal>
+    omarchy-shell hudfx setPack <christmas|classic|seasonal>
     omarchy-shell hudfx setMode <mix|single>
-    omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, shockwave
+    omarchy-shell hudfx setEffect <id>             # single mode, e.g. snow, lights, sleigh, bracket
     omarchy-shell hudfx setMix <button|row|tile|art> <id>
     omarchy-shell hudfx next | prev                # cycle the single effect within the pack
     omarchy-shell hudfx setIntensity <0.3-1.5>
@@ -94,14 +87,8 @@ HUD FX never edits any other file.
     omarchy-shell hudfx systemButtons                 # toggle System buttons
     omarchy-shell hudfx status                        # JSON snapshot
 
-Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe
-cocoa tinsel northstar knit dither ink rd wave thermal melt phosphor led flow ascii vine
-ripple caustics galaxy ridgelines dotsphere fireworks stainedglass clockwork bubbles vinyl hypno ocean mandala cymatics tileflip oilslick attractor sparkler jellyfish isowave julia
-blackhole nebula comets constellation quasar ringworld supernova eclipse solarflare asteroids
-laser disco dancefloor plasmaball hologram visualizer neonsign snake glowsticks neonrain
-pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro
-synthwave pulsar magnet kaleido moire truchet fireflies lissajous prism inkswirl
-shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`.
+Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe cocoa tinsel northstar knit
+dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade`.
 
 ### Optional keybinds (`~/.config/hypr/bindings.lua`)
 

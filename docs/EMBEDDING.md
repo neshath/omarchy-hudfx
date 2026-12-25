@@ -79,14 +79,9 @@ a modified copy of Omarchy's panels.
 ## Effect ids
 
 Christmas: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe cocoa tinsel northstar knit`
-Classic: `dither ink rd wave thermal melt phosphor led flow ascii vine ripple caustics galaxy ridgelines dotsphere fireworks stainedglass clockwork bubbles vinyl hypno ocean mandala cymatics tileflip oilslick attractor sparkler jellyfish isowave julia`
-Cosmos: `blackhole nebula comets constellation quasar ringworld supernova eclipse solarflare asteroids`
-Neon: `laser disco dancefloor plasmaball hologram visualizer neonsign snake glowsticks neonrain`
-Kinetic: `pendulum bounce fountain strings equalizer vortex swarm orbits helix spiro`
-Flux: `synthwave pulsar magnet kaleido moire truchet fireflies lissajous prism inkswirl`
-Motion: `shockwave ribbons ferrofluid lavalamp dotfield murmuration tunnel liquid splitflap shatter`
+Classic: `dither ink rd wave thermal melt phosphor led flow ascii vine bracket flame matrix frost electric arcade jade`
 
-The 72 shader effects added in 1.1 (the newer Christmas and Classic ones and all five new packs) all run through `effects/ShaderFx.qml`: one fragment shader each
+The shader effects (the eight newer Christmas ones: hearth icicles gingerbread snowglobe cocoa tinsel northstar knit) all run through `effects/ShaderFx.qml`: one fragment shader each
 (`shaders/sfx_<id>.frag`), fed a fixed set of uniforms (reveal, hold, clock, entry, cursor, the three newest
 clicks, ten theme colours). To add your own, write `shaders/sfx_<id>.frag` with an `effect(q)` function, compile
 it, and add a Registry entry with `file: "ShaderFx.qml"`.

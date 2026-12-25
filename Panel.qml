@@ -49,7 +49,7 @@ Panel {
   readonly property string calEffect: store.mode === "single" ? store.effect
     : (store.activePack === "christmas" ? "holly" : root.fx("tile"))
 
-  property string studioEffect: "shockwave"
+  property string studioEffect: "bracket"
   readonly property var allIds: Registry.effects.map(function(e) { return e.id })
   function stepStudio(dir) {
     var i = allIds.indexOf(studioEffect)

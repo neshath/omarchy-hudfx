@@ -41,7 +41,7 @@ Item {
     try { j = JSON.parse(text) } catch (e) { loaded = true; return }
     if (typeof j !== "object" || j === null || Array.isArray(j)) { loaded = true; return }
     if (typeof j.enabled === "boolean") enabled = j.enabled
-    if (Registry.packs.indexOf(j.pack) >= 0) pack = j.pack
+    if (Registry.packs.indexOf(Registry.normalizePack(j.pack)) >= 0) pack = Registry.normalizePack(j.pack)
     if (j.mode === "mix" || j.mode === "single") mode = j.mode
     if (Registry.has(j.effect)) effect = j.effect
     if (typeof j.mix === "object" && j.mix !== null) {
@@ -84,6 +84,7 @@ Item {
   }
   function toggle() { return setEnabled(!enabled) }
   function setPack(v) {
+    v = Registry.normalizePack(v)
     if (Registry.packs.indexOf(v) < 0) return false
     if (!writer) return forward("setPack", [v])
     pack = v; save(); return true
