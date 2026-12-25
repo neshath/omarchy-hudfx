@@ -2,7 +2,8 @@ import QtQuick
 import ".."
 
 // Liquid (fx.js:167). The control becomes a water surface: the cursor drags a wake, the entry point
-// bobs, a click drops a stone; caustics, highlights and shading come from a GPU wave simulation.
+// bobs, a click drops a stone; caustics, highlights and shading come from a GPU wave simulation. On an
+// ambient surface with no pointer (panel previews) a ghost point wanders and drips instead.
 FxEffect {
   id: fx
   readonly property var s: surface
@@ -11,6 +12,8 @@ FxEffect {
   property vector4d cur: Qt.vector4d(0, 0, 0, 1)
   property vector4d click: Qt.vector4d(0, 0, 0, 1)
   property vector4d bob: Qt.vector4d(0, 0, 0, 1)
+  property real nextDrip: 0
+  readonly property bool ghost: s ? s.ambient && !s.inside : false
 
   labelColor: palette ? palette.fg : "#ffffff"
   labelMix: 0
@@ -25,6 +28,11 @@ FxEffect {
     var cs = newClicks()
     click = cs.length ? Qt.vector4d(cs[cs.length - 1].x, cs[cs.length - 1].y, -2.6, 2) : Qt.vector4d(0, 0, 0, 1)
     cur = s.inside && s.speed > 2 ? Qt.vector4d(s.cursorX, s.cursorY, -Math.min(0.3, s.speed * 0.00045), 5 / 3) : Qt.vector4d(0, 0, 0, 1)
+    if (ghost && !cs.length && clock >= nextDrip) {
+      nextDrip = clock + 1.1 + Math.random() * 1.2
+      click = Qt.vector4d(width * (0.15 + 0.7 * Math.random()), height * (0.2 + 0.6 * Math.random()), -1.6, 1.6)
+    }
+    if (ghost) cur = Qt.vector4d(width * (0.5 + 0.42 * Math.sin(clock * 0.9)), height * (0.5 + 0.34 * Math.sin(clock * 1.37 + 1)), -0.12, 5 / 3)
     bob = s.inside && s.reveal > 0.05 ? Qt.vector4d(s.entryX, s.entryY, Math.sin(clock * 11) * 0.08 * s.reveal + (s.hold > 0 ? Math.sin(clock * 17) * 0.3 * s.hold : 0), 5 / 3) : Qt.vector4d(0, 0, 0, 1)
     sim.tick()
   }

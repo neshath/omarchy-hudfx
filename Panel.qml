@@ -8,7 +8,7 @@ import "ui"
 
 // The HUD FX panel, loaded by BarWidget. Laid out like EdgeFx's: a header with the power switch, a tab bar,
 // and one page per tab.
-//   Christmas / Classic · every effect of the pack as a card. Hover a card to see the effect, press or
+//   Christmas / Classic · every effect of the pack as a card. Each card plays its effect; press or
 //                         hold it to see it react, click to use it.
 //   Tune                · one effect or the pack mix, intensity, where effects play, motion, frame rate
 // Keyboard: Tab / Shift+Tab reach every card and control, 1–3 switch tab, T on/off, Esc closes, D plays a
@@ -192,7 +192,7 @@ Panel {
             width: parent.width
             wrapMode: Text.WordWrap
             text: !store.enabled ? "Effects are off. Switch them on above to try them."
-              : "Hover a card to see its effect, hold it to watch it fill. Click to use it."
+              : "Every card plays its effect. Press or hold one to see it react, click to use it."
             color: root.mutedFg
             font.family: Style.font.family
             font.pixelSize: Style.font.caption
@@ -210,7 +210,9 @@ Panel {
                 required property var modelData
                 width: (grid.width - grid.spacing) / 2
                 hud: hudfxCtx
-                live: gridView.visible
+                // only the cards in view animate
+                readonly property real cardTop: grid.y + y
+                live: gridView.visible && cardTop + height > gridView.contentY && cardTop < gridView.contentY + gridView.height
                 effect: modelData
                 name: Registry.nameFor(modelData)
                 selected: store.mode === "single" && store.effect === modelData

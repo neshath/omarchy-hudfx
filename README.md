@@ -27,8 +27,8 @@ Then add the HUD FX widget to your bar from the shell's widget settings.
 
 Click the HUD FX icon in the bar to open the panel. It has three tabs:
 
-- **Christmas** and **Classic:** every effect of the pack as a card. Hover a card to see its effect, press
-  it for a click, hold it to watch it fill. Click a card to use that effect everywhere; the one in use has
+- **Christmas** and **Classic:** every effect of the pack as a card, each playing its effect. Press a card
+  for a click, hold it to watch it fill. Click a card to use that effect everywhere; the one in use has
   a ✓.
 - **Tune:** one effect or the pack mix (a different effect for buttons, rows and tiles), intensity, where
   effects play (shell panels, app windows), reduce motion and frame rate.

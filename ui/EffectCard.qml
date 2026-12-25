@@ -3,8 +3,9 @@ import qs.Commons
 import "../fx"
 
 // A card in the effect grid, laid out like EdgeFx's mode cards: a live HUD FX surface with the effect's
-// name in a chip. Hover it and the effect reveals from where the pointer came in, press for a click, hold
-// to watch it fill; clicking (or holding) picks it. Idle cards run at 0 fps.
+// name in a chip. The effect plays all the time as a preview (30 fps; the hovered card at the panel's
+// rate). Hover adds the pointer's part of the effect, press sends a click, hold fills; clicking (or
+// holding) picks it. A card that isn't `live` (scrolled away, panel closed) runs at 0 fps.
 Item {
   id: card
   property var hud: null                    // { palette, intensity, reduceMotion, fps, running }
@@ -39,12 +40,13 @@ Item {
     effect: card.effect
     kind: "button"
     holdToAct: true
+    ambient: true
     radius: card.radius
     label: card.name
     palette: card.hud ? card.hud.palette : null
     intensity: card.hud ? card.hud.intensity : 1
     reduceMotion: card.hud ? card.hud.reduceMotion : false
-    fps: card.hud ? card.hud.fps : 60
+    fps: fxs.inside || fxs.holding ? (card.hud ? card.hud.fps : 60) : 30
     running: (card.hud ? card.hud.running : false) && card.live
     bracketOut: -4
     onActivated: card.picked()

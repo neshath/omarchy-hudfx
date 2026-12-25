@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Effect cards play all the time.** No more blank cards: every card in the Christmas and Classic tabs
+  previews its effect (30 fps; the hovered one at full rate, cards scrolled out of view paused).
+  Effects that grow from the pointer now fill an un-hovered preview; Liquid and Thermal get a wandering
+  ghost pointer and Bracket a looping fill sweep so their previews move too.
+
 ## 1.4.0 — 2026-12-25
 
 - **Simpler panel, laid out like EdgeFx's.** Three tabs: Christmas, Classic and Tune. The pack tabs show every

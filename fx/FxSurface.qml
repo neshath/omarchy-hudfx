@@ -39,7 +39,9 @@ Item {
   property real entryY: height / 2
   property string entryEdge: "l"
   property string exitEdge: "l"
-  property real m: 1                        // reveal-radius normaliser
+  // reveal-radius normaliser: from the entry point to the farthest corner (set again on every pointer
+  // entry; this default covers ambient surfaces that are revealed without one)
+  property real m: Math.max(1, Ix.maxCornerDistance(entryX, entryY, width, height))
   property real hold: 0
   property bool holding: false
   property real holdDone: -9

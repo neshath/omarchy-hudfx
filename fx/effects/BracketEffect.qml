@@ -4,6 +4,7 @@ import ".."
 // Bracket (fx.js:447): a solid fill sweeps in from the entry edge and the label inverts exactly where
 // the fill covers it; the corner brackets close in. Hold-type controls get a faint wash on hover and a
 // red left-to-right fill while held, with the inverted label clipped to it. Click: a brief press flash.
+// On an ambient surface with no pointer (panel previews) the fill sweeps in and out on a loop.
 FxEffect {
   id: fx
   readonly property var s: surface
@@ -12,6 +13,14 @@ FxEffect {
   readonly property bool isHold: s ? s.holdToAct : false
   readonly property string edge: s ? s.entryEdge : "l"
   property real flash: 0
+  property real clock: 0
+  readonly property bool ghost: s ? s.ambient && !s.inside && h <= 0.002 : false
+  // 0 → 1 → hold → 0 over 3.2 s
+  readonly property real loop: {
+    var t = (clock % 3.2) / 3.2
+    var k = t < 0.35 ? t / 0.35 : (t < 0.6 ? 1 : (t < 0.9 ? 1 - (t - 0.6) / 0.3 : 0))
+    return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
+  }
 
   readonly property color fg: palette ? palette.fg : "#c0caf5"
   readonly property color bg: palette ? palette.bg : "#1a1b26"
@@ -24,6 +33,7 @@ FxEffect {
   readonly property rect fillRect: {
     var w = width, hh = height
     if (h > 0.002) return Qt.rect(0, 0, w * h, hh)
+    if (ghost) return Qt.rect(0, 0, w * loop, hh)
     if (isHold || p <= 0.002) return Qt.rect(0, 0, 0, 0)
     switch (edge) {
     case "r": return Qt.rect(w * (1 - p), 0, w * p, hh)
@@ -34,6 +44,7 @@ FxEffect {
   }
 
   function frame(dt) {
+    clock += dt
     if (newClicks().length && !isHold) flash = 1
     flash = Math.max(0, flash - dt * 4)
   }
