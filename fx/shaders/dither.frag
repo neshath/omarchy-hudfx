@@ -1,7 +1,7 @@
 #version 440
 // Flow Dither (fx.js:9): a domain-warped noise field, ordered-dithered in 2.5 px cells. The entry
-// reveal brightens it (yellow, then foreground), the cursor glows accent, clicks send an orange ring,
-// and hold sweeps red from the left.
+// reveal brightens it in the theme's accent (slightly lighter at the core), the cursor glows in the foreground,
+// clicks send a light-accent ring, and hold sweeps red from the left. Colours follow the Omarchy theme.
 layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
@@ -84,10 +84,10 @@ void main() {
     if (inside > 0.5) {
         vec2 dv = c - cursor; float qq = dot(dv, dv);
         float k = 0.34 * exp(-qq / 3200.0);
-        if (k > d) { d = max(d, k + d * 0.5); if (k > 0.1) col = cAcc.rgb; }
+        if (k > d) { d = max(d, k + d * 0.5); if (k > 0.1) col = cFg.rgb; }
     }
     float cv = coverOf(c, entry, p, m, n, 0.42, 0.5);
-    if (cv > 0.0) { float de = cv * (0.5 + 0.5 * n) + (cv > 0.97 ? 0.3 : 0.0); if (de > d) { d = de; col = de > 0.92 ? cFg.rgb : cYel.rgb; } }
+    if (cv > 0.0) { float de = cv * (0.5 + 0.5 * n) + (cv > 0.97 ? 0.3 : 0.0); if (de > d) { d = de; col = de > 0.92 ? mix(cAcc.rgb, cFg.rgb, 0.22) : cAcc.rgb; } }
     float hc = holdOf(hold, c.x, size.x, n, 0.25);
     if (hc > 0.0) { float dh = hc * (0.75 + 0.25 * n) + 0.2; if (dh > d) { d = dh; col = cRed.rgb; } }
     vec4 W[4] = vec4[4](w0, w1, w2, w3);
@@ -95,7 +95,7 @@ void main() {
         float u = W[i].z; if (u < 0.0 || u > 1.0) continue;
         float dd = length(c - W[i].xy), R = eout(u) * m * 2.2;
         float k = exp(-pow((dd - R) / (8.0 + 34.0 * u), 2.0)) * (1.0 - u) * (0.7 + 0.5 * n);
-        if (k > 0.05 && k > d) { d = k; if (k > 0.3) col = cOra.rgb; }
+        if (k > 0.05 && k > d) { d = k; if (k > 0.3) col = mix(cAcc.rgb, cFg.rgb, 0.45); }
     }
     float on = d > bayer8(cell) ? 1.0 : 0.0;
     fragColor = vec4(col, 1.0) * on * qt_Opacity;

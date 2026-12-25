@@ -1,9 +1,9 @@
 import QtQuick
 import ".."
 
-// Flow Dither (fx.js:9). An ordered-dither noise field: the reveal floods in from the entry point
-// (yellow, the core in the foreground colour), the cursor glows in the accent, a click sends an orange
-// ring, and hold sweeps red across from the left.
+// Flow Dither (fx.js:9). An ordered-dither noise field: the reveal floods in from the entry point in the
+// theme's accent (slightly lighter at the core), the cursor glows in the foreground, a click sends a
+// light-accent ring, and hold sweeps red across from the left.
 FxEffect {
   id: fx
   readonly property var s: surface
@@ -14,7 +14,7 @@ FxEffect {
   labelColor: palette ? palette.bg : "#000000"
   labelMix: s ? Math.max(0, s.reveal - 0.6) * 2.2 : 0
   halo: 0
-  bracketColor: palette ? palette.yel : "#e0af68"
+  bracketColor: palette ? palette.acc : "#7aa2f7"
   busy: lvl > 0.01 || waves.length > 0
 
   function frame(dt) {

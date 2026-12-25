@@ -8,6 +8,8 @@
   app windows, reduce motion and FPS. The HUD page (Now Playing, calendar) and the Studio gallery are removed,
   with the components only they used; per-control mix effects are still set in `hudfx.json` or with
   `setMix`.
+- **Flow Dither follows the theme's accent.** It used to fill with the theme's foreground (peach on Ethereal);
+  the reveal is now the accent, slightly lighter at the core, with foreground cursor glow and accent brackets.
 
 ## 1.3.1 — 2026-12-25
 
