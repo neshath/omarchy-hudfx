@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Simpler panel, laid out like EdgeFx's.** Three tabs: Christmas, Classic and Tune. The pack tabs show every
+  effect as a card that is itself a live effect: hover it to see the effect, press or hold it to see it
+  react, click it to use it (✓ on the one in use). Tune holds one effect / pack mix, intensity, shell panels,
+  app windows, reduce motion and FPS. The HUD page (Now Playing, calendar) and the Studio gallery are removed,
+  with the components only they used; per-control mix effects are still set in `hudfx.json` or with
+  `setMix`.
+
 ## 1.3.1 — 2026-12-25
 
 - **App buttons on light buttons:** the effect's added light vanished on light buttons (white snow on a white

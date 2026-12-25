@@ -25,18 +25,18 @@ Then add the HUD FX widget to your bar from the shell's widget settings.
 
 ## Use
 
-Click the HUD FX icon in the bar to open the panel. It has two pages:
+Click the HUD FX icon in the bar to open the panel. It has three tabs:
 
-- **HUD:** a Now Playing card (works with any MPRIS player: Spotify, mpv, browsers…) with seek, previous,
-  play / pause and next, and a calendar with ISO week numbers and ‹ › month navigation. Every part is
-  an effect surface: hover it, click it, or hold the hold-to-act ones.
-- **Studio:** a gallery of all 36 effects on a sample button, row and tile (← → to browse, PgUp / PgDn to jump
-  between packs, D for a short demo, **Use everywhere** to apply one), and the settings: pack, mode (a different effect per control
-  kind, or one everywhere), the effect for buttons / rows / tiles / art, intensity, frame rate and
-  reduce motion.
+- **Christmas** and **Classic:** every effect of the pack as a card. Hover a card to see its effect, press
+  it for a click, hold it to watch it fill. Click a card to use that effect everywhere; the one in use has
+  a ✓.
+- **Tune:** one effect or the pack mix (a different effect for buttons, rows and tiles), intensity, where
+  effects play (shell panels, app windows), reduce motion and frame rate.
 
-**Keyboard:** Tab / Shift+Tab reach every control (focus shows the effect), Return or Space activates,
-holding Space holds. `1` / `2` switch page, `T` turns effects on or off, Esc closes.
+The power switch in the header turns effects on or off.
+
+**Keyboard:** Tab / Shift+Tab reach every card and control (focus shows the effect), Return or Space picks,
+holding Space holds. `1`–`3` switch tab, `T` turns effects on or off, Esc closes.
 
 ## System buttons
 
@@ -54,7 +54,7 @@ for hover, so clicks still go to the shell exactly as before. Nothing under Omar
 changed: the effect layers are added while the setting is on and removed when it's switched off or the
 plugin is disabled.
 
-Switch it off in the panel (Studio › **SYSTEM BUTTONS**) or with `omarchy-shell hudfx setSystemButtons false`.
+Switch it off in the panel (Tune › **Shell panels**) or with `omarchy-shell hudfx setSystemButtons false`.
 
 ## App buttons
 
@@ -75,7 +75,7 @@ picked up by a mouse binding the helper adds to Hyprland while it runs (it doesn
 never written to your config) and disables again when it stops. The helper is started and stopped with the
 setting and with the plugin; it uses no network.
 
-Switch it off in the panel (Studio › **APP BUTTONS**) or with `omarchy-shell hudfx setAppButtons false`.
+Switch it off in the panel (Tune › **App windows**) or with `omarchy-shell hudfx setAppButtons false`.
 
 ## Settings
 

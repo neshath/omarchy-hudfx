@@ -17,7 +17,12 @@ Item {
   function play(list) { steps = list; index = 0; t0 = Date.now(); timer.start() }
   function stop() {
     timer.stop()
-    for (var i = 0; i < steps.length; i++) if (steps[i].s) { steps[i].s.pointerRelease(); steps[i].s.pointerMove(-1e4, -1e4) }
+    // (a target may be gone by now, e.g. the cards of a tab that was switched away from)
+    for (var i = 0; i < steps.length; i++) {
+      var s = steps[i].s
+      if (s && typeof s.pointerRelease === "function") { s.pointerRelease(); s.pointerMove(-1e4, -1e4) }
+    }
+    steps = []
     index = -1
   }
 
@@ -34,6 +39,7 @@ Item {
         if (st.t === "wait") next = u >= st.d
         else if (st.t === "down") { st.s.pointerPress(); next = true }
         else if (st.t === "up") { st.s.pointerRelease(); next = true }
+        else if (st.t === "call") { st.f(); next = true }
         else if (st.t === "move") {
           var k = Math.min(1, u / st.d), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
           var fx = st.from[0] + (st.to[0] - st.from[0]) * e, fy = st.from[1] + (st.to[1] - st.from[1]) * e
