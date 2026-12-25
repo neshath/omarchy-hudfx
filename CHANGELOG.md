@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — 2026-12-25
 
 - **Simpler panel, laid out like EdgeFx's.** Three tabs: Christmas, Classic and Tune. The pack tabs show every
   effect as a card that is itself a live effect: hover it to see the effect, press or hold it to see it
