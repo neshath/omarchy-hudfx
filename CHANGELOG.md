@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — 2026-12-25
 
 - **App buttons** (on by default): the button effect now also plays on outlined buttons inside app windows
   (an app's settings window, a page in Chromium, dialogs). A small helper finds the outlined box under the
