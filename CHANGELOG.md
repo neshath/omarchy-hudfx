@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **App buttons** (on by default): the button effect now also plays on outlined buttons inside app windows
+  (an app's settings window, a page in Chromium, dialogs). A small helper finds the outlined box under the
+  pointer from the pixels around it (captured in memory only) and the effect fills exactly the inside of the
+  outline, following square, rounded and pill corners, from a click-through overlay. Filled buttons, text,
+  switches and checkboxes, terminals and fullscreen windows are left alone. Presses come from a
+  non-consuming Hyprland mouse binding added while the helper runs and disabled when it stops. Panel switch
+  (Studio › APP BUTTONS), `setAppButtons <true|false>` and `appButtons` commands.
 - **Effects trimmed to Christmas and the original reference set (36).** Christmas keeps all 18; Classic is back
   to the 18 effects from the reference video: Flow Dither, Ink Bleed, Reaction–Diffusion, Liquid, Thermal,
   Pixel-Sort Melt, Phosphor, LED Matrix, Flow Field, ASCII Stream, Vine Bloom, Bracket, Flame, Matrix Rain, Frost,

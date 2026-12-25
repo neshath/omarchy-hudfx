@@ -2,8 +2,8 @@
 
 Interaction effects that live inside your buttons. Hover a control and the effect reveals itself from where
 your cursor came in; click and it reacts; hold and it fills until the action fires. Tinted from your Omarchy
-theme. With **System buttons** on (the default), the button effect also plays on the outlined buttons in
-Omarchy's own bar panels and popups.
+theme. With **System buttons** and **App buttons** on (the default), the button effect also plays on the
+outlined buttons in Omarchy's own panels and popups, and inside your apps' windows.
 
 ![HUD FX on Tokyo Night](preview.png)
 
@@ -45,7 +45,7 @@ Omarchy shell's own panels and popups (for example the DNS provider buttons in N
 lights up exactly inside its outline, with the HUD corner brackets; press it and it reacts.
 
 - Only buttons drawn with an outline. Plain rows, sliders, switches and the bar icons keep Omarchy's own look.
-- Only the shell's panels and popups. Other apps (Files, Chromium, terminals) are never touched.
+- Only the shell's panels and popups here. Buttons inside app windows are covered by App buttons, below.
 - HUD FX's own panel already has its effects, so it's skipped.
 
 How it works: HUD FX runs inside the Omarchy shell, so it finds the shell's outlined buttons in the open
@@ -55,6 +55,27 @@ changed: the effect layers are added while the setting is on and removed when it
 plugin is disabled.
 
 Switch it off in the panel (Studio › **SYSTEM BUTTONS**) or with `omarchy-shell hudfx setSystemButtons false`.
+
+## App buttons
+
+With App buttons on, the same effect plays on outlined buttons inside app windows: an app's settings
+window, a web page in Chromium, a dialog. Hover one and the effect fills the box exactly inside its outline,
+following its corner rounding (square, rounded and pill buttons), with the HUD corner brackets; press it
+and it reacts.
+
+- Only boxes drawn with an outline. Filled buttons, text, switches and checkboxes keep the app's own look.
+- Terminals and fullscreen windows are left alone, and so is everything while an Omarchy panel is open.
+- Clicks always go to the app: the effect is drawn on a click-through layer above the window.
+
+How it works: Wayland doesn't let one program draw inside another's window, and most apps don't report
+where their buttons are. So when your pointer settles over an app window, a small helper looks at the pixels
+around it (a capture with `grim`, a few hundred pixels across, kept in memory only and never saved) and finds
+the outlined box the pointer is inside. HUD FX then draws the effect in that box from an overlay. Presses are
+picked up by a mouse binding the helper adds to Hyprland while it runs (it doesn't consume the click and is
+never written to your config) and disables again when it stops. The helper is started and stopped with the
+setting and with the plugin; it uses no network.
+
+Switch it off in the panel (Studio › **APP BUTTONS**) or with `omarchy-shell hudfx setAppButtons false`.
 
 ## Settings
 
@@ -67,6 +88,7 @@ Stored in `~/.config/omarchy/hudfx.json`. The file is safe to delete; defaults c
 - `intensity`: 0.3–1.5
 - `fps`: 30 | 60
 - `systemButtons`: `true` | `false` (on by default)
+- `appButtons`: `true` | `false` (on by default)
 - `reduceMotion`, `favourites`, `debugHud`
 
 HUD FX never edits any other file.
@@ -85,6 +107,8 @@ HUD FX never edits any other file.
     omarchy-shell hudfx setReduceMotion <true|false>
     omarchy-shell hudfx setSystemButtons <true|false> # effects on the shell's outlined buttons
     omarchy-shell hudfx systemButtons                 # toggle System buttons
+    omarchy-shell hudfx setAppButtons <true|false>    # effects on outlined buttons inside app windows
+    omarchy-shell hudfx appButtons                    # toggle App buttons
     omarchy-shell hudfx status                        # JSON snapshot
 
 Effect ids: `snow lights holly candy sleigh frost-xmas orn gift aurora stardust hearth icicles gingerbread snowglobe cocoa tinsel northstar knit
@@ -100,11 +124,13 @@ o.bind("SUPER + ALT + SHIFT + H", "HUD FX on/off", hl.dsp.exec_cmd("omarchy-shel
 ## Performance
 
 Idle surfaces run at 0 fps, and effects are unloaded while the panel is hidden. Three effects revealed
-plus a hold hold 60 fps in a VirGL VM. Set 30 fps or reduce motion for older GPUs.
+plus a hold hold 60 fps in a VirGL VM. Set 30 fps or reduce motion for older GPUs. The App buttons helper
+uses under 1% CPU while idle and about 2% while the pointer is on a button.
 
 ## Requirements
 
-None beyond Omarchy's built-in stack (Omarchy shell on Quickshell / Qt 6, Hyprland). Shaders ship precompiled.
+None beyond Omarchy's built-in stack (Omarchy shell on Quickshell / Qt 6, Hyprland, `grim`, Python 3).
+Shaders ship precompiled.
 
 ## For plugin authors
 

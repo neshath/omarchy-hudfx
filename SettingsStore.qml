@@ -25,6 +25,7 @@ Item {
   property var favourites: []
   property bool debugHud: false
   property bool systemButtons: true        // the button effect on the shell's own buttons (bar, panels)
+  property bool appButtons: true           // the button effect on outlined buttons inside app windows
 
   property bool loaded: false
   property var recentWrites: []            // our own recent snapshots, so the watcher echo is ignored
@@ -58,6 +59,7 @@ Item {
     if (Array.isArray(j.favourites)) favourites = j.favourites.filter(function(id) { return Registry.has(id) })
     if (typeof j.debugHud === "boolean") debugHud = j.debugHud
     if (typeof j.systemButtons === "boolean") systemButtons = j.systemButtons
+    if (typeof j.appButtons === "boolean") appButtons = j.appButtons
     loaded = true
   }
 
@@ -65,7 +67,7 @@ Item {
     return { enabled: enabled, pack: pack, mode: mode, effect: effect,
       mix: { button: mix.button, row: mix.row, tile: mix.tile, art: mix.art },
       intensity: Math.round(intensity * 100) / 100, fps: fps, reduceMotion: reduceMotion,
-      favourites: favourites.slice(), debugHud: debugHud, systemButtons: systemButtons }
+      favourites: favourites.slice(), debugHud: debugHud, systemButtons: systemButtons, appButtons: appButtons }
   }
 
   function snapshot() { return JSON.stringify(values(), null, 2) + "\n" }
@@ -128,6 +130,10 @@ Item {
     var f = favourites.slice(), i = f.indexOf(id)
     if (i >= 0) f.splice(i, 1); else f.push(id)
     favourites = f; save(); return true
+  }
+  function setAppButtons(v) {
+    if (!writer) return forward("setAppButtons", [v ? "true" : "false"])
+    appButtons = !!v; save(); return true
   }
   function setSystemButtons(v) {
     if (!writer) return forward("setSystemButtons", [v ? "true" : "false"])

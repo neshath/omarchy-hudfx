@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Commons
 import "fx/Registry.js" as Registry
+import "apps"
 
 // Always loaded (keepLoaded). Owns the one writing SettingsStore and the `omarchy-shell hudfx …`
 // commands. The panel and bar widget read the settings file and send their changes here.
@@ -13,6 +14,13 @@ Item {
 
   SettingsStore { id: store; writer: true }
   ThemePalette { id: themePal }
+
+  // The button effect on outlined buttons inside app windows (found from the pixels round the pointer).
+  AppButtons {
+    store: store
+    palette: themePal
+    active: store.loaded && store.enabled && store.appButtons
+  }
 
   function parseBool(v) {
     var s = String(v).toLowerCase().trim()
@@ -61,6 +69,10 @@ Item {
       var b = root.parseBool(value); return root.result(b !== null && store.setSystemButtons(b))
     }
     function systemButtons(): string { return root.result(store.setSystemButtons(!store.systemButtons)) }
+    function setAppButtons(value: string): string {
+      var b = root.parseBool(value); return root.result(b !== null && store.setAppButtons(b))
+    }
+    function appButtons(): string { return root.result(store.setAppButtons(!store.appButtons)) }
     function setDebugHud(value: string): string {
       var b = root.parseBool(value); return root.result(b !== null && store.setDebugHud(b))
     }
